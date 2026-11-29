@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orgeless: guess the OrgeYT song</title>
+  <meta name="theme-color" content="#15120f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <button class="brand" id="brand" type="button" aria-label="Orgeless, back to menu">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">Orgeless</span>
+      </button>
+    </header>
+
+    <main>
+      <!-- MENU -->
+      <section id="view-home" class="view">
+        <h1>Name that OrgeYT track</h1>
+        <p class="lead">Short clips from OrgeYT songs. Pick a mode and start guessing.</p>
+
+        <div class="modes">
+          <button class="mode" type="button" data-mode="normal">
+            <span class="mode-art mode-art-normal" aria-hidden="true">
+              <b style="flex:1"></b><b style="flex:1"></b><b style="flex:2"></b><b style="flex:3"></b><b style="flex:4"></b><b style="flex:5"></b>
+            </span>
+            <span class="mode-name">Normal</span>
+            <span class="mode-desc">Six guesses. You hear 1 second first, and every miss or skip unlocks more of the clip, up to 16 seconds.</span>
+            <span class="mode-stats" id="statsNormal"></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="mix">
+            <span class="mode-art mode-art-mix" aria-hidden="true">
+              <b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b>
+            </span>
+            <span class="mode-name">Mix up</span>
+            <span class="mode-desc">You hear 15 tiny bits from across the song. Then 8 options appear and you pick the right one.</span>
+            <span class="mode-stats" id="statsMix"></span>
+          </button>
+
+          <button class="mode" type="button" data-mode="timer">
+            <span class="mode-art mode-art-timer" aria-hidden="true"><b></b></span>
+            <span class="mode-name">Timer</span>
+            <span class="mode-desc">The whole clip plays once. Name the song before it ends. The sooner you answer, the more you score.</span>
+            <span class="mode-stats" id="statsTimer"></span>
+          </button>
+        </div>
+
+        <p class="note" id="libraryNote"></p>
+      </section>
+
+      <!-- LOADING -->
+      <section id="view-loading" class="view loading" hidden>
+        <div id="loadWorking">
+          <div class="eq eq-large" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <h2 id="loadTitle">Finding the songs</h2>
+          <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Unpacking progress">
+            <div class="meter-fill" id="loadBar"></div>
+          </div>
+          <div class="load-row"><span id="loadFile"></span><span id="loadCount"></span></div>
+        </div>
+
+        <div id="loadError" hidden>
+          <h2>The songs would not load</h2>
+          <p id="loadErrorText" class="err-text"></p>
+          <div class="row">
+            <button class="btn primary" id="loadRetry" type="button">Try again</button>
+            <button class="btn" id="loadPick" type="button">Choose Songs.zip</button>
+            <button class="btn quiet" id="loadBack" type="button">Back to menu</button>
+          </div>
+          <input type="file" id="zipPicker" accept=".zip,application/zip" hidden>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section id="view-game" class="view" hidden>
+        <div class="game-head">
+          <button class="btn quiet" id="gameMenu" type="button">Menu</button>
+          <h2 id="gameTitle">Normal</h2>
+          <span class="game-meta" id="gameMeta"></span>
+        </div>
+
+        <div class="stage">
+          <div class="readout" id="timerReadout" hidden aria-label="Time left">0.0</div>
+          <canvas class="viz" id="viz" aria-hidden="true"></canvas>
+          <div class="bar" id="bar"></div>
+
+          <div class="controls" id="controls">
+            <button class="play" id="playBtn" type="button" aria-label="Play clip">
+              <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+              <svg class="i-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+            <div class="controls-side">
+              <span class="hint" id="hint"></span>
+              <button class="btn" id="skipBtn" type="button">Skip</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="options" id="options" hidden></div>
+
+        <div class="guess" id="guessBox">
+          <div class="input-wrap">
+            <input id="guessInput" type="text" autocomplete="off" spellcheck="false" placeholder="Search for a song" aria-label="Guess the song" role="combobox" aria-expanded="true" aria-controls="suggest">
+            <ul id="suggest" role="listbox" hidden></ul>
+          </div>
+          <button class="btn primary" id="submitBtn" type="button" disabled>Submit</button>
+        </div>
+
+        <ol class="guesses" id="guessList"></ol>
+
+        <div class="result" id="result" hidden>
+          <p class="result-status" id="resultStatus"></p>
+          <h3 class="result-title" id="resultTitle"></h3>
+          <p class="result-artist" id="resultArtist"></p>
+          <div class="row">
+            <button class="btn primary" id="nextBtn" type="button">Next song</button>
+            <button class="btn" id="replayBtn" type="button"><span id="replayLabel">Play full clip</span></button>
+          </div>
+        </div>
+
+        <p class="sr-only" id="liveNote" aria-live="polite"></p>
+      </section>
+    </main>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="zip.js"></script>
+  <script src="loader.js"></script>
+  <script src="store.js"></script>
+  <script src="player.js"></script>
+  <script src="visualizer.js"></script>
+  <script src="guess-input.js"></script>
+  <script src="game.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
