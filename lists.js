@@ -1477,6 +1477,13 @@ const projects = [
         description: "Fun simulation game with lil peeps!",
         tags: ["Games", "Simulation"], // bruh
         archive: false
+    },
+    {
+        name: "Orgeless",
+        path: "orgeless",
+        description: "Songless, but with OrgeYT's songs!",
+        tags: ["Music", "Games"],
+        archive: false
     }
 ];
 
