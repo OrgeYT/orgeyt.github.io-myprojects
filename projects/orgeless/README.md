@@ -20,7 +20,7 @@ No custom server script is needed. (If you double-click `index.html` instead, br
 
 ## The songs
 
-`Songs.zip` stays zipped. The first time you start a mode, the game fetches it, shows a loading screen, and unpacks the songs in memory.
+`Songs.zip` (49 songs) stays zipped. The first time you start a mode, the game fetches it, shows a loading screen, and unpacks the songs in memory.
 
 Titles come from file names. A file with `(By Someone)` in its name is credited to that person instead of OrgeYT, so `bliss (By President car).mp3` is credited to President car. To hide songs by other artists, set `excludeOtherArtists: true` in `config.js`.
 

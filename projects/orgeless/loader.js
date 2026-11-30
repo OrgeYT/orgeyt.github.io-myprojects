@@ -15,6 +15,7 @@
     var artist = C.defaultArtist;
     var by = name.match(/\(\s*by\s+([^)]+?)\s*\)/i);
     if (by) { artist = by[1]; name = name.replace(by[0], ''); }
+    name = name.replace(/\s*\((?:mp3cut\.net|\d+)\)\s*$/i, '');
     var title = name.replace(/[\s.]+$/, '').replace(/\s{2,}/g, ' ').trim() || base;
     return { title: title, artist: artist, ext: ext.toLowerCase() };
   }
