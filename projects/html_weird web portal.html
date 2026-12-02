@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Weird Web Portal</title>
+<style>
+:root{--bg:#0f1117;--panel:#171a23;--line:#2a2f3d;--ink:#e6e8ef;--mute:#9aa1b2;--acc:#5b9dff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px}
+.win{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tb{padding:10px 18px;border-bottom:1px solid var(--line);color:var(--mute);font-size:13px}
+.body{padding:20px}
+h1{font-size:clamp(24px,5vw,32px);text-align:center;margin:0 0 14px}
+.rb{height:1px;border:0;background:var(--line);margin:16px 0}
+.how{background:#1d2230;border-radius:10px;padding:10px 14px;color:var(--mute);font-size:14px}.how b{color:var(--ink)}
+.btn{font:600 15px system-ui,sans-serif;background:#22283a;color:var(--ink);padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-block;border:1px solid var(--line);border-radius:10px}
+.btn:hover{background:#2b3248}.btn.on{border-color:var(--acc);background:#243252}
+.gal{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.arrow{font-size:13px;text-align:center;padding:24px 10px}.arrow big{font-size:22px;display:block}
+.slide{min-width:0}
+.embed{display:flex;gap:14px;text-align:left;background:#12151d;border-left:4px solid var(--acc);border-radius:8px;padding:14px;margin-bottom:12px;align-items:flex-start}
+.eb{flex:1;min-width:0}
+.lw{flex:none;width:104px;text-align:center}
+.logo{width:104px;height:104px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:56px}
+.logo svg{width:100%;height:100%}
+.cap{font:600 12px system-ui,sans-serif;margin-top:6px;color:var(--mute);word-break:break-word}
+.addr{font-size:12px;color:var(--acc);word-break:break-all}
+.slide h2{font-size:22px;margin:4px 0 6px}
+.tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.04em;background:#243252;color:#a9c7ff;border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.desc{min-height:60px}
+.visit{display:block;text-align:center;background:var(--acc);color:#0b1220;border:0;padding:12px;font-size:16px}.visit:hover{background:#7ab0ff}
+.ctr{text-align:center;color:var(--mute);font-size:13px;margin:12px 0 6px}
+.th{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+.th .btn{width:84px;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;font-size:20px}
+.tn{font:600 10px system-ui,sans-serif;line-height:1.15;max-height:24px;overflow:hidden;word-break:break-word;color:var(--mute)}
+.foot{text-align:center;color:var(--mute);font-size:13px}.embed.go{animation:slin .45s cubic-bezier(.2,.8,.2,1)}.embed.go .logo{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}.embed.go .cap{animation:fade .6s ease}.arrow{transition:transform .12s,background .15s}.arrow:active{transform:scale(.92)}.th .btn{transition:transform .15s,background .15s}.th .btn:hover{transform:translateY(-3px)}@keyframes slin{from{opacity:0;transform:translateX(calc(var(--d,1)*70px)) scale(.96)}to{opacity:1;transform:none}}@keyframes pop{from{opacity:0;transform:scale(.8) translateY(6px)}}@keyframes fade{from{opacity:0}to{opacity:1}}body{background:linear-gradient(120deg,#0f1117,#141a2e,#1a1230,#0f1117);background-size:300% 300%;animation:bg 18s ease infinite}@keyframes bg{50%{background-position:100% 50%}}.win{animation:rise .7s cubic-bezier(.2,.8,.2,1) backwards}@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.98)}}h1{background:linear-gradient(90deg,#5b9dff,#c084fc,#f472b6,#5b9dff);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}@keyframes shine{to{background-position:200% center}}.how,.gal,.ctr,.th,.foot{animation:rise .6s cubic-bezier(.2,.8,.2,1) backwards}.how{animation-delay:.1s}.gal{animation-delay:.2s}.ctr{animation-delay:.3s}.th{animation-delay:.4s}.foot{animation-delay:.5s}.btn{transition:transform .15s,background .15s,box-shadow .2s,border-color .15s}.btn:active{transform:scale(.95)}.th.intro .btn{animation:rise .4s cubic-bezier(.2,.8,.2,1) backwards}.th .btn.on{animation:glow 2s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 0 4px rgba(91,157,255,.25)}}.visit{position:relative;overflow:hidden}.visit:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(91,157,255,.35)}.visit::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sweep 3.2s ease-in-out infinite}@keyframes sweep{60%,100%{left:130%}}.arrow big{transition:transform .2s}#prev:hover big{transform:translateX(-5px)}#next:hover big{transform:translateX(5px)}.embed.go .eb>*{animation:up .5s cubic-bezier(.2,.8,.2,1) backwards}.embed.go .eb>:nth-child(2){animation-delay:.05s}.embed.go .eb>:nth-child(3){animation-delay:.1s}.embed.go .eb>:nth-child(4){animation-delay:.15s}@keyframes up{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (max-width:520px){.body{padding:12px}.arrow{padding:20px 6px}.lw,.logo{width:80px}.logo{height:80px;font-size:44px}}
+</style>
+</head>
+<body>
+<div class="win"><div class="tb"><span>Weird Web Portal</span></div>
+<div class="body">
+<h1>The Weird Web Portal</h1>
+<div class="how"><b>How this works:</b> This is a gallery of weird websites. Press <b>Back</b> or <b>Next</b> to flip through them, read what each one is, then press the <b>blue button</b> to open it in a new tab.</div>
+<hr class="rb">
+<div class="gal">
+<button class="btn arrow" id="prev" aria-label="Previous site"><big>◄</big>Back</button>
+<div class="slide" aria-live="polite">
+<div class="embed"><div class="eb"><div class="addr" id="addr"></div><h2 id="name"></h2><span class="tag" id="tag"></span><div class="desc" id="desc"></div></div><div class="lw"><div class="logo" id="logo"></div><div class="cap" id="cap"></div></div></div>
+<a class="btn visit" id="visit" target="_blank" rel="noopener noreferrer">Open website in a new tab ↗</a>
+</div>
+<button class="btn arrow" id="next" aria-label="Next site"><big>►</big>Next</button>
+</div>
+<div class="ctr"><span id="pos"></span></div>
+<div class="ctr">Or jump straight to any site:</div><div class="th" id="th"></div>
+<div style="text-align:center;margin-top:6px"><button class="btn" id="rnd">🎲 Pick a random site</button></div>
+<hr class="rb">
+<div class="foot">Tip: the ◄ ► arrow keys on your keyboard work too.</div>
+</div></div>
+<script>
+var S=[
+["http://justtypestuff.com/","Just Type Stuff","Smash your keyboard and see what happens. There’s no goal, no score, no rules. Just you, your fingers, and mild chaos. :D","Toys"],
+["https://www.nyan.cat/","Nyan Cat","Yes, THE Nyan Cat. A pop-tart cat farts a rainbow through space forever, with the song stuck in your head by second three. :3","Cats"],
+["https://aidn.jp/nyancrazy/","Nyan Crazy","Nyan Cat, but you get to break her. Glitch, warp and scramble the rainbow kitty until she’s barely recognizable. Cat-astrophe. x_x","Cats"],
+["https://longdogechallenge.com/","Long Doge Challenge","Just keep scrolling. And scrolling. The doge is long. Longer than you think. Are you brave enough to reach the end? :) =P","Scroll"],
+["https://eelslap.com/","Eel Slap","Slap someone in the face with an eel. That’s the whole website and honestly it’s a masterpiece. XD","Weird"],
+["https://zombo.com/","Zombo.com","An old-school legend. Turn your audio on, take in the wonder, and remember: the only limit is yourself. Weird sounds guaranteed. :O","Weird"],
+["https://wwwwwwwww.jodi.org/","jodi.org","Nobody is totally sure what this is. Glitchy net-art from the 90s that looks like your computer is having a breakdown. Click to enter once it loads. o_O","Art"],
+["https://staggering-beauty.github.io/","Staggering Beauty","Whatever you do, DON’T shake your cursor. Seriously. We warned you. (You’re going to do it.) D:","Weird"],
+["https://zoomquilt.org/","Zoomquilt","A painting that zooms in… and in… and in… forever. Trippy, calming, and a great way to lose 20 minutes. @_@","Art"],
+["https://cat-bounce.com/","Cat Bounce","Boing boing boing. Cats bounce around. It’s peaceful and kind of hypnotic. ^.^","Cats"],
+["https://pointerpointer.com/","Pointer Pointer","Move your cursor, stop, and it finds a photo of a person pointing right at where you stopped. Somehow it works every time. Spooky. ;)","Toys"],
+["https://www.koalastothemax.com/","Koalas to the Max","Hover over the circles and they split into smaller ones, slowly revealing a hidden picture. Weirdly satisfying. owo","Art"],
+["https://mondrianandme.com/","Mondrian and Me","Click to slice up the canvas into squares, Mondrian style. Instant modern art with zero talent required. 8)","Art"],
+["https://www.papertoilet.com/","Paper Toilet","Honestly? Nobody’s sure. Roll, tear and see what the toilet paper does. It’s a mystery wrapped in tissue. :/","Weird"],
+["https://crouton.net/","Crouton","It’s a crouton. That’s it. A beautiful, crunchy, singular crouton. No more, no less. :P","Weird"],
+["https://heeeeeeeey.com","Heeeeeeeey","Flips between “heeeeeey” and “hoooooo” with growing existential intensity. A short but oddly emotional journey. ^o^","Weird"],
+["https://hackertyper.net/","Hacker Typer","Spam your keyboard and look like a movie hacker. Great for impressing people behind you on the bus. B)","Toys"],
+["https://findtheinvisiblecow.com/","Find the Invisible Cow","The cow is invisible. Your job is to find it. Good luck, detective. Turn your sound on, you’ll need it. -_-","Games"],
+["https://potatoortomato.com/","Potato or Tomato","WOULD YOU RATHER: a potato or a tomato? The most important decision of your life, and there’s a clear right answer. :v","Games"],
+["https://quickdraw.withgoogle.com/","Quick, Draw!","Doodle whatever the prompt says and an AI frantically tries to guess it. Your drawing skills vs. a very confused robot. =D","Games"],
+["https://littlealchemy2.com/","Little Alchemy 2","Combine stuff to make other stuff. Water + fire = steam, and soon you’re inventing entire civilizations. Hours gone. ^_^","Games"],
+["https://checkboxrace.com/","Checkbox Race (RIP)","A dead website, but it used to be a speedrun of checking checkboxes as fast as you can. Visit to pay respects (it may not load). T_T","Dead?"],
+["https://onesquareminesweeper.com/","One Square Minesweeper","Minesweeper, but it’s one square. You click it. It kills you. Gameplay is flawless. >_<","Games"],
+["https://doughnutkitten.com/","Doughnut Kitten","A tiny kitten on a doughnut, bouncing. It is every bit as wholesome as it sounds. <3","Cats"],
+["https://puginarug.com/","Pug in a Rug","A pug in a rug. Sadly it seems to be no longer working, but maybe it will surprise you. Pug thoughts and prayers. :(","Dead?"],
+["https://www.rrrgggbbb.com/","RRRGGGBBB","Hover over the letters and watch the RGB colors do their thing. Super colorful and super simple!!! *_*","Toys"],
+["https://paint.toys/kintsugi/","Kintsugi","Crack the plate, then watch the cracks fill with gold. Break stuff, but make it fancy :) ;_;","Toys"],
+["https://paint.toys/zen-garden/","Zen Garden","Draw lines in the sand. There’s no point and no destination. Just vibes and a little rake. =)","Toys"],
+["https://memory.toys/classic/easy/","Memory Toys","The classic card-matching game, easy mode. Perfect for a quick brain warm-up. :|","Games"],
+["https://clicking.toys/peg-solitaire/english/","Peg Solitaire","Jump pegs over other pegs until one is left. Looks easy. It is not. Just click and suffer. >:(","Games"],
+["https://checkbox.toys/olympics/scale/","Checkbox Olympics","The WORKING version of Checkbox Race. Train your clicking finger and compete for gold in checking boxes. o/","Games"],
+["https://weirdorconfusing.com/","Weird or Confusing","A collection of things that are weird or confusing. Or both. Mostly both. ?_?","Weird"],
+["https://maze.toys/mazes/mini/daily/","Daily Mini Maze","A tiny new maze every day. Little, cute, and quick ;3 :]","Games"],
+["https://musical.toys/toys/snapegiator/","Snapegiator","Snake, but it makes music as you play. Eat apples, compose a banger. =3","Games"],
+["https://optical.toys/","Optical Toys","Optical illusions that make your eyes and brain disagree. Stare responsibly. O.o","Art"],
+["https://floatingqrcode.com/","Floating QR Code","The DVD logo bounce, but it’s a QR code. Will it hit the corner? Scan it at your own risk! ;P","Toys"],
+["https://alwaysjudgeabookbyitscover.com/","Always Judge a Book by Its Cover","Yes. Always. Browse book covers and rely entirely on vibes. :>","Weird"],
+["https://cursoreffects.com/","Cursor Effects","A pile of fancy cursor effects. Sparkles, trails, and general pointer glow-ups. :*","Toys"],
+["https://thatsthefinger.com/","That’s the Finger","Your classic cursor, except now it flips you off. Rude, but you asked for it ;3 >:3","Toys"],
+["https://cruel.toys/maze/","Cruel Maze","Same as the little maze, but harder and meaner. The name is a warning. >:)","Games"],
+["https://burymewithmymoney.com/","Bury Me With My Money","Uhhh, nobody’s totally sure. Click around and find out what the deal is. $_$","Weird"],
+["https://smashthewalls.com/","Smash the Walls","Smash or pass? Smash the WALL. Satisfying destruction with no property damage. >:D","Toys"],
+["https://ant.toys/toy/pong/","Ant Pong","Pong, but for ants. Tiny paddles, tiny ball, tiny stakes. :o","Games"],
+["https://xn--gi8h42h.ws/","Mystery Emoji Site","A domain made of emoji. What’s on it? Nobody remembers. Go find out! :S","Weird"],
+["https://drawing.garden/","Drawing Garden","A text garden: draw and watch characters bloom into little plants. Peaceful and a bit strange. ^.^","Art"],
+["https://jacksonpollock.org/","Jackson Pollock","Splatter paint like a famous artist. Click, drip, and call it a masterpiece. :-)","Art"],
+["https://duckstreet.net/","Duck Street","A duck street game. Ducks. A street. Quack responsibly. (:","Games"]
+];
+var E=["⌨️", "🐱", "👾", "🐕", "🐟", "🔊", "💾", "🖱️", "🌀", "😺", "👉", "🐨", "🟥", "🧻", "🥖", "🗣️", "💻", "🐄", "🥔", "✏️", "⚗️", "☑️", "💣", "🍩", "🐶", "🎨", "🏺", "🧘", "🃏", "🔘", "🏅", "🤔", "🧭", "🎵", "👁️", "📱", "📚", "✨", "🖕", "😈", "💰", "🧱", "🏓", "❓", "🌱", "🖌️", "🦆"];
+var I={1:'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#003366"/><rect x="0" y="32" width="24" height="7" fill="#f33"/><rect x="0" y="39" width="24" height="7" fill="#f93"/><rect x="0" y="46" width="24" height="7" fill="#ff3"/><rect x="0" y="53" width="24" height="7" fill="#3f3"/><rect x="0" y="60" width="24" height="7" fill="#39f"/><rect x="20" y="30" width="56" height="40" rx="6" fill="#fc9"/><rect x="26" y="36" width="44" height="28" rx="3" fill="#f6a"/><rect x="68" y="40" width="24" height="22" rx="5" fill="#999"/></svg>',12:'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#fff"/><rect x="0" y="0" width="42" height="62" fill="#e22"/><rect x="72" y="0" width="28" height="30" fill="#fc0"/><rect x="0" y="78" width="30" height="22" fill="#14c"/><g fill="#000"><rect x="42" y="0" width="4" height="100"/><rect x="0" y="62" width="100" height="4"/><rect x="0" y="78" width="100" height="4"/><rect x="68" y="0" width="4" height="62"/></g></svg>',14:'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#2b1d0e"/><rect x="20" y="22" width="60" height="56" rx="10" fill="#d9a35b"/><g fill="#a8702a"><circle cx="36" cy="38" r="3"/><circle cx="58" cy="34" r="3"/><circle cx="50" cy="56" r="3"/><circle cx="68" cy="62" r="3"/><circle cx="34" cy="66" r="3"/></g></svg>',25:'<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#000"/><text x="4" y="70" font-size="58" font-weight="900" font-family="Impact,Arial Black,sans-serif" fill="#f22">R</text><text x="34" y="70" font-size="58" font-weight="900" font-family="Impact,Arial Black,sans-serif" fill="#2e2">G</text><text x="64" y="70" font-size="58" font-weight="900" font-family="Impact,Arial Black,sans-serif" fill="#33f">B</text></svg>'};
+var i=0,$=function(x){return document.getElementById(x)};
+function show(n){var d=n<i?-1:1,first=!window.__s;window.__s=1;i=(n+S.length)%S.length;var s=S[i];
+var lg=$("logo");lg.innerHTML=I[i]||E[i];lg.style.background=I[i]?"#000":"hsl("+(i*47%360)+",50%,28%)";$("tag").textContent=s[3]==="Dead?"?"MAY BE DEAD":s[3].toUpperCase();
+$("name").textContent=s[1];$("cap").textContent=s[1];$("addr").textContent=s[0];$("desc").textContent=s[2];$("visit").href=s[0];
+$("pos").textContent="Site "+(i+1)+" of "+S.length;var pp=$("pos");pp.style.animation="none";void pp.offsetWidth;pp.style.animation="fade .4s";
+var b=document.querySelectorAll("#th .btn");for(var k=0;k<b.length;k++)b[k].className=k===i?"btn on":"btn";
+if(b[i])b[i].scrollIntoView({block:"nearest",inline:"center"});var e=document.querySelector(".embed");e.style.borderLeftColor="hsl("+(i*47%360)+",70%,60%)";if(!first&&!matchMedia("(prefers-reduced-motion: reduce)").matches){e.style.setProperty("--d",d);e.classList.remove("go");void e.offsetWidth;e.classList.add("go");}}
+S.forEach(function(s,k){var b=document.createElement("button");b.className="btn";b.innerHTML='<span>'+E[k]+'</span><span class="tn"></span>';b.lastChild.textContent=s[1];b.title=s[1];b.style.animationDelay=(.5+k*.03)+"s";b.onclick=function(){show(k)};$("th").appendChild(b)});
+$("th").classList.add("intro");setTimeout(function(){$("th").classList.remove("intro")},2600);$("prev").onclick=function(){show(i-1)};$("next").onclick=function(){show(i+1)};
+$("rnd").onclick=function(){show(Math.floor(Math.random()*S.length))};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowLeft")show(i-1);if(e.key==="ArrowRight")show(i+1)});
+show(0);
+</script>
+</body>
+</html>
