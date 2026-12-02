@@ -1484,7 +1484,13 @@ const projects = [
         description: "Songless, but with OrgeYT's songs!",
         tags: ["Music", "Games"],
         archive: false
-    }
+    },
+    {
+        name: "weird web portal",
+        description: "Find weird websites",
+        tags: ["Music", "Games"],
+        archive: false
+    } // i really stopped making these comments, wow.
 ];
 
 
