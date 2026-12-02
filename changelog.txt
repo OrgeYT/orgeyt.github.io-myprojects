@@ -185,3 +185,6 @@ Added Orgeless
 
 [Monday, November 30]
 Updated Orgeless to add new songs
+
+[Wednesday, December 2]
+Added The Weird web portal
