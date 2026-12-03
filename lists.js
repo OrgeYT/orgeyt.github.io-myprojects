@@ -1488,9 +1488,16 @@ const projects = [
     {
         name: "weird web portal",
         description: "Find weird websites",
-        tags: ["Music", "Games"],
+        tags: ["Games"],
         archive: false
-    } // i really stopped making these comments, wow.
+    }, // i really stopped making these comments, wow.
+    {
+        name: "Ace",
+        path: "https://ace-ai--orgeyt.on.websim.com/",
+        description: "A cool AI :3",
+        tags: ["Tools"],
+        archive: false
+    },
 ];
 
 
