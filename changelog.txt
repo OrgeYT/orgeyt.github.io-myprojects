@@ -189,3 +189,6 @@ Updated Orgeless to add new songs
 [Wednesday, December 2]
 Added The Weird web portal
 Added Ace AI
+
+[Thursday, December 3]
+Added Nexus Viewer
