@@ -1505,6 +1505,20 @@ const projects = [
         tags: ["Tools"],
         archive: false
     },
+    {
+        name: "Hill Rush",
+        path: "https://hill-rush--orgeyt.on.websim.com/",
+        description: "A fun hill-based game!",
+        tags: ["Games"],
+        archive: false
+    },
+    {
+        name: "Black Lights Platformer",
+        path: "https://black-lights-platformer--orgeyt.on.websim.com/",
+        description: "A platformer game with black lights theme!",
+        tags: ["Games"],
+        archive: false
+    },
 ];
 
 

@@ -192,3 +192,7 @@ Added Ace AI
 
 [Thursday, December 3]
 Added Nexus Viewer
+
+[Saturday, December 5]
+Added Hill Rush
+Added Black Lights Platformer
