@@ -104,6 +104,44 @@
       filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
     }
 
+    /* ── Multi-Bloxbi grid (one per playing MIDI track) ── */
+    .stage.multi { width: min(560px, 92vw); height: min(560px, 92vw); }
+    .stage.multi #character { display: none; }
+    #multi-grid {
+      display: none;
+      position: absolute;
+      inset: 0;
+      padding: 8px;
+      gap: 6px;
+      z-index: 1;
+    }
+    .stage.multi #multi-grid { display: grid; }
+    .mb-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,107,203,0.25);
+      border-radius: 6px;
+      padding: 4px 3px 2px;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    .mb-cell.leaving { opacity: 0; transform: scale(0.6); }
+    .mb-label { width: 100%; text-align: center; line-height: 1.6; font-size: var(--lf, 7px); }
+    .mb-name { color: #ff6bcb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mb-notes { color: #6bffb8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 1.6em; }
+    .mb-img {
+      flex: 1 1 0;
+      min-height: 0;
+      max-width: 100%;
+      object-fit: contain;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
     .status { font-size: 9px; color: #888; text-align: center; }
     .status span { color: #ff6bcb; }
 
@@ -522,6 +560,7 @@
     <div class="stage-wrap">
       <div class="stage">
         <img id="character" src="bloxbi/bloxbi-idle (1).png" alt="Bloxbi" draggable="false" />
+        <div id="multi-grid"></div>
       </div>
       <p class="status">Current: <span id="status-text">Idle</span></p>
     </div>
@@ -853,6 +892,143 @@
     let loadedMidi = null; // { tracks: [{name, notes:[{t, midi, dur, vel}]}], ticksPerBeat, tempo }
     let mutedTracks = new Set();
 
+    // ── MULTI-BLOXBI (one per playing MIDI track) ───────────
+    const multiGridEl = document.getElementById('multi-grid');
+    const stageEl = document.querySelector('.stage');
+    let multiActive = false;
+    let multiCells = new Map();   // trackIndex -> cell
+    let multiHues = new Map();    // trackIndex -> hue degrees (stable for the whole song)
+
+    function noteName(m) {
+      return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1);
+    }
+
+    function cellSetAnim(cell, name) {
+      if (cell.timer) { clearInterval(cell.timer); cell.timer = null; }
+      var frames = getAnimFrames(name);
+      if (!frames || !frames.length) return;
+      var idx = 0;
+      cell.img.src = frames[0];
+      if (frames.length === 1) return;
+      var loop = name === 'idle';
+      cell.timer = setInterval(function() {
+        if (idx < frames.length - 1) { idx++; cell.img.src = frames[idx]; }
+        else if (loop) { idx = 0; cell.img.src = frames[0]; }
+        else { clearInterval(cell.timer); cell.timer = null; }
+      }, FRAME_MS[name] || 100);
+    }
+
+    function cellUpdateLabel(cell) {
+      var names = Array.from(cell.notes.keys()).sort(function(a, b) { return a - b; }).map(noteName);
+      cell.notesEl.textContent = names.length ? names.join(' ') : '·';
+    }
+
+    function cellNote(cell, midi, durSec) {
+      var dir = midiToDirection(Math.max(24, Math.min(108, midi)));
+      cell.notes.set(midi, (cell.notes.get(midi) || 0) + 1);
+      cellUpdateLabel(cell);
+      if (cell.sustain) { clearTimeout(cell.sustain); cell.sustain = null; }
+      cellSetAnim(cell, dir);
+      var to = setTimeout(function() {
+        var c = (cell.notes.get(midi) || 1) - 1;
+        if (c <= 0) cell.notes.delete(midi); else cell.notes.set(midi, c);
+        cellUpdateLabel(cell);
+        if (cell.notes.size === 0) {
+          if (cell.sustain) clearTimeout(cell.sustain);
+          cell.sustain = setTimeout(function() {
+            cell.sustain = null;
+            if (cell.notes.size === 0) cellSetAnim(cell, 'idle');
+          }, SUSTAIN_MS);
+        }
+      }, durSec * 1000);
+      midiFileTimeouts.push(to);
+    }
+
+    function layoutMultiGrid() {
+      var n = multiGridEl.children.length;
+      if (!n) return;
+      var cols = Math.ceil(Math.sqrt(n));
+      var rows = Math.ceil(n / cols);
+      multiGridEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
+      multiGridEl.style.gridTemplateRows = 'repeat(' + rows + ', minmax(0, 1fr))';
+      multiGridEl.style.setProperty('--lf', (n <= 4 ? 9 : n <= 9 ? 7 : 6) + 'px');
+    }
+
+    function destroyCell(cell) {
+      if (cell.timer) clearInterval(cell.timer);
+      if (cell.sustain) clearTimeout(cell.sustain);
+    }
+
+    // Make the grid match the set of tracks that are currently unmuted
+    function syncMultiGrid() {
+      if (!multiActive || !loadedMidi) return;
+      loadedMidi.tracks.forEach(function(tr, i) {
+        var want = tr.notes.length > 0 && !mutedTracks.has(i);
+        var cell = multiCells.get(i);
+        if (want && !cell) {
+          var el = document.createElement('div');
+          el.className = 'mb-cell';
+          var label = document.createElement('div');
+          label.className = 'mb-label';
+          var nameEl = document.createElement('div');
+          nameEl.className = 'mb-name';
+          nameEl.textContent = tr.name || ('Track ' + (i + 1));
+          nameEl.title = nameEl.textContent;
+          var notesEl = document.createElement('div');
+          notesEl.className = 'mb-notes';
+          notesEl.textContent = '·';
+          label.appendChild(nameEl);
+          label.appendChild(notesEl);
+          var img = document.createElement('img');
+          img.className = 'mb-img';
+          img.draggable = false;
+          var hue = multiHues.get(i) || 0;
+          img.style.filter = 'hue-rotate(' + hue + 'deg) drop-shadow(0 6px 8px rgba(0,0,0,0.5))';
+          el.appendChild(label);
+          el.appendChild(img);
+          cell = { el: el, img: img, nameEl: nameEl, notesEl: notesEl, hue: hue,
+                   name: nameEl.textContent, notes: new Map(), timer: null, sustain: null, index: i };
+          multiCells.set(i, cell);
+          // keep grid in track order
+          var placed = false;
+          Array.from(multiGridEl.children).forEach(function(ch) {
+            if (!placed && ch._trackIndex > i) { multiGridEl.insertBefore(el, ch); placed = true; }
+          });
+          if (!placed) multiGridEl.appendChild(el);
+          el._trackIndex = i;
+          cellSetAnim(cell, 'idle');
+        } else if (!want && cell) {
+          multiCells.delete(i);
+          destroyCell(cell);
+          cell.el.classList.add('leaving');
+          (function(c) {
+            setTimeout(function() { if (c.el.parentNode) c.el.parentNode.removeChild(c.el); layoutMultiGrid(); }, 260);
+          })(cell);
+        }
+      });
+      layoutMultiGrid();
+    }
+
+    function showMultiGrid() {
+      if (!loadedMidi) return;
+      hideMultiGrid();
+      // distinct hue per non-empty track, stable even when tracks are muted/unmuted
+      var playable = [];
+      loadedMidi.tracks.forEach(function(tr, i) { if (tr.notes.length > 0) playable.push(i); });
+      playable.forEach(function(ti, k) { multiHues.set(ti, Math.round(k * 360 / playable.length)); });
+      multiActive = true;
+      stageEl.classList.add('multi');
+      syncMultiGrid();
+    }
+
+    function hideMultiGrid() {
+      multiCells.forEach(destroyCell);
+      multiCells.clear();
+      multiGridEl.innerHTML = '';
+      multiActive = false;
+      stageEl.classList.remove('multi');
+    }
+
     function midiToDirection(midi) {
       const pc = ((midi % 12) + 12) % 12;
       if (pc <= 2) return 'left';
@@ -1034,6 +1210,7 @@
       ['btn-sword','btn-twinkle','btn-mary'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('playing'); });
       document.getElementById('btn-play-mid').classList.remove('playing');
       document.getElementById('midi-progress').textContent = '';
+      hideMultiGrid();
       midiNoteHeld = false;
       if (holdKeys.size === 0 && !heyActive) returnToIdle();
     }
@@ -1288,6 +1465,7 @@
           var idx = parseInt(cb.dataset.track, 10);
           if (cb.checked) mutedTracks.delete(idx);
           else mutedTracks.add(idx);
+          if (midiFilePlaying) syncMultiGrid();
         });
       });
     }
@@ -1303,9 +1481,9 @@
       var allEvents = [];
 
       loadedMidi.tracks.forEach(function(tr, ti) {
-        if (mutedTracks.has(ti)) return;
         tr.notes.forEach(function(n) {
           allEvents.push({
+            track: ti,
             time: ticksToSeconds(n.t, tpq, tempo),
             midi: n.midi,
             dur: ticksToSeconds(n.durTicks, tpq, tempo),
@@ -1315,7 +1493,8 @@
       });
       allEvents.sort(function(a, b) { return a.time - b.time; });
 
-      if (allEvents.length === 0) {
+      var unmutedAtStart = allEvents.filter(function(ev) { return !mutedTracks.has(ev.track); });
+      if (unmutedAtStart.length === 0) {
         document.getElementById('midi-progress').textContent = 'All tracks muted or empty';
         midiFilePlaying = false;
         document.getElementById('btn-play-mid').classList.remove('playing');
@@ -1323,14 +1502,19 @@
       }
 
       var totalDur = 0;
-      allEvents.forEach(function(ev) {
+      unmutedAtStart.forEach(function(ev) {
         totalDur = Math.max(totalDur, ev.time + ev.dur);
       });
 
       initAudio().then(function() {
+        if (!midiFilePlaying) return;
+        showMultiGrid();
         allEvents.forEach(function(ev) {
           var to = setTimeout(function() {
             if (!midiFilePlaying) return;
+            if (mutedTracks.has(ev.track)) return; // live mute
+            var cell = multiCells.get(ev.track);
+            if (cell) cellNote(cell, ev.midi, Math.max(0.08, Math.min(ev.dur, 2.5)));
             var k = pianoKeyEls[ev.midi];
             if (k) {
               k.classList.add('active');
@@ -1359,6 +1543,7 @@
           midiFilePlaying = false;
           document.getElementById('btn-play-mid').classList.remove('playing');
           document.getElementById('midi-progress').textContent = 'Finished';
+          hideMultiGrid();
           if (holdKeys.size === 0 && !heyActive) returnToIdle();
           // Auto-stop recording if this was a MIDI→record session
           if (window._recordMidiAutoStop && isRecording) {
@@ -1599,6 +1784,7 @@
       recordCanvas = document.createElement('canvas');
       var w = Math.max(320, stage.clientWidth || 380);
       var h = Math.max(320, stage.clientHeight || 380);
+      if (window._recordMidiAutoStop) { w = 560; h = 560; } // room for the multi-Bloxbi grid
       // Keep size moderate for better encoder compatibility
       recordCanvas.width = w;
       recordCanvas.height = h;
@@ -1612,7 +1798,45 @@
         ctx.fillStyle = g;
         ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = false;
-        if (img && img.complete && img.naturalWidth) {
+        if (multiActive && multiCells.size) {
+          var cells = Array.from(multiCells.values()).sort(function(a, b) { return a.index - b.index; });
+          var n = cells.length, cols = Math.ceil(Math.sqrt(n)), rows = Math.ceil(n / cols);
+          var pad = 8, gap = 6;
+          var cw = (w - pad * 2 - gap * (cols - 1)) / cols;
+          var ch = (h - pad * 2 - gap * (rows - 1)) / rows;
+          var fs = n <= 4 ? 9 : n <= 9 ? 7 : 6;
+          cells.forEach(function(c, idx) {
+            var cx = pad + (idx % cols) * (cw + gap);
+            var cy = pad + Math.floor(idx / cols) * (ch + gap);
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            ctx.fillRect(cx, cy, cw, ch);
+            ctx.strokeStyle = 'rgba(255,107,203,0.25)';
+            ctx.strokeRect(cx + 0.5, cy + 0.5, cw - 1, ch - 1);
+            ctx.font = fs + 'px "Press Start 2P", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            function fit(t) {
+              while (t.length > 1 && ctx.measureText(t).width > cw - 6) t = t.slice(0, -1);
+              return t;
+            }
+            ctx.fillStyle = '#ff6bcb';
+            ctx.fillText(fit(c.name), cx + cw / 2, cy + 4);
+            ctx.fillStyle = '#6bffb8';
+            ctx.fillText(fit(c.notesEl.textContent), cx + cw / 2, cy + 4 + fs * 1.6);
+            var ci = c.img;
+            if (ci && ci.complete && ci.naturalWidth) {
+              var top = cy + 4 + fs * 3.4;
+              var availH = ch - (top - cy) - 3, availW = cw - 6;
+              var sc = Math.min(availW / ci.naturalWidth, availH / ci.naturalHeight);
+              var dw2 = ci.naturalWidth * sc, dh2 = ci.naturalHeight * sc;
+              try {
+                ctx.filter = 'hue-rotate(' + c.hue + 'deg)';
+                ctx.drawImage(ci, cx + (cw - dw2) / 2, top + (availH - dh2) / 2, dw2, dh2);
+              } catch (_) {}
+              ctx.filter = 'none';
+            }
+          });
+        } else if (img && img.complete && img.naturalWidth) {
           var maxW = w * 0.92;
           var maxH = h * 0.92;
           var scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
