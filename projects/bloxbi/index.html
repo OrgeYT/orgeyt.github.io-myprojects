@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bloxbi FNF Character Player</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(160deg, #1a0a2e 0%, #16213e 40%, #0f3460 100%);
+      font-family: 'Press Start 2P', system-ui, sans-serif;
+      color: #eee;
+      overflow-x: hidden;
+      overflow-y: auto;
+      user-select: none;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    header {
+      text-align: center;
+      padding: 24px 16px 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      font-size: clamp(14px, 3vw, 22px);
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px #ff6bcb, 0 0 24px #ff6bcb55;
+    }
+
+    .subtitle {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 8px;
+    }
+
+    .main {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 16px 20px 40px;
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .stage-wrap {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stage {
+      position: relative;
+      width: min(380px, 85vw);
+      height: min(380px, 85vw);
+      background: radial-gradient(circle at 50% 70%, #2a1a4a 0%, #12081f 70%);
+      border: 4px solid #ff6bcb;
+      border-radius: 12px;
+      box-shadow:
+        0 0 0 4px #1a0a2e,
+        0 0 30px #ff6bcb88,
+        inset 0 0 40px #00000088;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .stage::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 30%;
+      background: linear-gradient(transparent, rgba(0,0,0,0.45));
+      pointer-events: none;
+    }
+
+    #character {
+      max-width: 92%;
+      max-height: 92%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      filter: drop-shadow(0 8px 12px rgba(0,0,0,0.5));
+    }
+
+    .status { font-size: 9px; color: #888; text-align: center; }
+    .status span { color: #ff6bcb; }
+
+    .panel {
+      flex: 1 1 360px;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .key-hints {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .key {
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 8px;
+      padding: 10px 4px;
+      text-align: center;
+      font-size: 9px;
+      transition: all 0.1s;
+      box-shadow: 0 3px 0 #3a2050;
+      cursor: pointer;
+    }
+    .key.active {
+      background: #ff6bcb;
+      border-color: #ff9ed8;
+      color: #1a0a2e;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #c44a9a;
+    }
+    .key .arrow { font-size: 18px; display: block; margin-bottom: 4px; line-height: 1; }
+    .key .bind-label { font-size: 7px; color: #aaa; margin-top: 4px; display: block; }
+    .key.active .bind-label { color: #1a0a2e; }
+
+    .special-keys { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .special-key {
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 10px;
+      transition: all 0.1s;
+      box-shadow: 0 3px 0 #3a2050;
+      cursor: pointer;
+      min-width: 100px;
+      text-align: center;
+      flex: 1;
+    }
+    .special-key.active {
+      background: #6bffb8;
+      border-color: #9effd4;
+      color: #0a2e1a;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3ac48a;
+    }
+    .special-key.hey.active {
+      background: #ffd36b;
+      border-color: #ffe49e;
+      color: #2e1a0a;
+      box-shadow: 0 1px 0 #c4a43a;
+    }
+    .special-key .bind-label { font-size: 7px; color: #aaa; margin-top: 4px; display: block; }
+    .special-key.active .bind-label { color: inherit; opacity: 0.7; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 10px;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .toggle-row:hover { border-color: #ff6bcb; }
+    .toggle-row.on { border-color: #6bffb8; box-shadow: 0 0 12px #6bffb844; }
+    .toggle-switch {
+      width: 48px; height: 26px;
+      background: #3a2050;
+      border-radius: 13px;
+      position: relative;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    .toggle-row.on .toggle-switch { background: #6bffb8; }
+    .toggle-knob {
+      width: 20px; height: 20px;
+      background: #fff;
+      border-radius: 50%;
+      position: absolute;
+      top: 3px; left: 3px;
+      transition: transform 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+    .toggle-row.on .toggle-knob { transform: translateX(22px); }
+    .toggle-label { font-size: 10px; line-height: 1.4; }
+    .toggle-label small { display: block; color: #888; font-size: 8px; margin-top: 3px; }
+
+    .midi-section {
+      background: #1a0f28;
+      border: 2px solid #5a3a7a;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .midi-section h3 {
+      font-size: 11px;
+      color: #ff6bcb;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .midi-info {
+      font-size: 7px;
+      color: #888;
+      text-align: center;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .midi-info strong { color: #6bffb8; }
+
+    .piano-wrap {
+      overflow-x: auto;
+      overflow-y: hidden;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .piano-wrap::-webkit-scrollbar { height: 6px; }
+    .piano-wrap::-webkit-scrollbar-thumb { background: #5a3a7a; border-radius: 3px; }
+
+    .piano {
+      display: flex;
+      justify-content: flex-start;
+      position: relative;
+      height: 100px;
+      min-width: max-content;
+      padding: 0 4px;
+    }
+
+    .piano-key {
+      position: relative;
+      border: 1px solid #333;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 5px;
+      font-size: 6px;
+      transition: background 0.05s;
+      flex-shrink: 0;
+    }
+    .piano-key.white {
+      width: 22px;
+      height: 100px;
+      background: #f0e6ff;
+      color: #333;
+      z-index: 1;
+      border-radius: 0 0 3px 3px;
+    }
+    .piano-key.white:hover { background: #ddd0f5; }
+    .piano-key.white.active { background: #ff6bcb; color: #1a0a2e; }
+    .piano-key.white.kb-playable { box-shadow: inset 0 -3px 0 #6bffb888; }
+    .piano-key.black {
+      width: 14px;
+      height: 60px;
+      background: #2a1a40;
+      color: #aaa;
+      z-index: 2;
+      margin-left: -7px;
+      margin-right: -7px;
+      border-radius: 0 0 2px 2px;
+      border-color: #111;
+    }
+    .piano-key.black:hover { background: #3a2a55; }
+    .piano-key.black.active { background: #c44a9a; color: #fff; }
+    .piano-key.black.kb-playable { box-shadow: inset 0 -2px 0 #6bffb888; }
+
+    .dir-badge {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 7px;
+      opacity: 0.7;
+    }
+    .piano-key.black .dir-badge { top: 1px; font-size: 6px; }
+
+    .octave-label {
+      font-size: 7px;
+      color: #666;
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .octave-label .kb { color: #6bffb8; }
+
+    .midi-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .midi-btn {
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 8px;
+      color: #eee;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #3a2050;
+      transition: all 0.1s;
+    }
+    .midi-btn:hover { border-color: #ff6bcb; }
+    .midi-btn:active, .midi-btn.playing {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #3a2050;
+      background: #ff6bcb;
+      color: #1a0a2e;
+      border-color: #ff9ed8;
+    }
+    .midi-btn.stop { border-color: #c44a4a; }
+    .midi-btn.stop:hover { border-color: #ff6b6b; }
+    .midi-btn.file {
+      border-color: #6b9eff;
+    }
+    .midi-btn.file:hover { border-color: #9ebfff; }
+    .midi-btn.recording {
+      background: #c44a4a;
+      border-color: #ff6b6b;
+      color: #fff;
+      animation: pulse-rec 1s ease-in-out infinite;
+    }
+    @keyframes pulse-rec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    .file-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .file-name {
+      font-size: 7px;
+      color: #aaa;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .file-name.has { color: #6bffb8; }
+
+    .track-list {
+      max-height: 140px;
+      overflow-y: auto;
+      background: #12081f;
+      border: 1px solid #3a2050;
+      border-radius: 6px;
+      padding: 6px;
+      margin-bottom: 8px;
+      display: none;
+    }
+    .track-list.visible { display: block; }
+    .track-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 6px;
+      font-size: 7px;
+      border-radius: 4px;
+      margin-bottom: 2px;
+    }
+    .track-row:hover { background: #1e1230; }
+    .track-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex: 1;
+      color: #ccc;
+    }
+    .track-row input[type="checkbox"] {
+      accent-color: #ff6bcb;
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+    .track-meta {
+      color: #666;
+      font-size: 6px;
+    }
+    .midi-progress {
+      font-size: 7px;
+      color: #888;
+      text-align: center;
+      min-height: 14px;
+    }
+    .midi-progress span { color: #6bffb8; }
+
+    .settings-btn {
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 10px;
+      color: #eee;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #3a2050;
+      transition: all 0.1s;
+      width: 100%;
+    }
+    .settings-btn:hover { border-color: #ff6bcb; }
+    .settings-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #3a2050;
+    }
+
+    .keybind-panel {
+      display: none;
+      background: #1a0f28;
+      border: 2px solid #5a3a7a;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .keybind-panel.open { display: block; }
+    .keybind-panel h3 {
+      font-size: 11px;
+      margin-bottom: 12px;
+      color: #ff6bcb;
+      text-align: center;
+    }
+    .bind-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 9px;
+    }
+    .bind-name { flex: 1; color: #ccc; }
+    .bind-btn {
+      background: #2a1a40;
+      border: 2px solid #5a3a7a;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-family: inherit;
+      font-size: 9px;
+      color: #eee;
+      cursor: pointer;
+      min-width: 90px;
+      text-align: center;
+    }
+    .bind-btn:hover { border-color: #ff6bcb; }
+    .bind-btn.listening {
+      border-color: #ffd36b;
+      background: #3a2a10;
+      color: #ffd36b;
+      animation: pulse 0.8s ease-in-out infinite;
+    }
+    @keyframes pulse { 50% { opacity: 0.7; } }
+
+    .bind-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .bind-actions button {
+      flex: 1;
+      background: #1e1230;
+      border: 2px solid #5a3a7a;
+      border-radius: 6px;
+      padding: 8px;
+      font-family: inherit;
+      font-size: 8px;
+      color: #ccc;
+      cursor: pointer;
+    }
+    .bind-actions button:hover { border-color: #ff6bcb; color: #fff; }
+
+    footer {
+      text-align: center;
+      font-size: 8px;
+      color: #555;
+      padding: 0 16px 32px;
+      line-height: 1.6;
+      position: relative;
+      z-index: 1;
+    }
+
+    #midi-file-input { display: none; }
+
+    @media (max-width: 700px) {
+      .main { flex-direction: column; align-items: center; }
+      .panel { max-width: min(520px, 95vw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <header>
+    <h1>BLOXBI</h1>
+    <p class="subtitle">FNF Character Player + MIDI Voice</p>
+  </header>
+
+  <div class="main">
+    <div class="stage-wrap">
+      <div class="stage">
+        <img id="character" src="bloxbi/bloxbi-idle (1).png" alt="Bloxbi" draggable="false" />
+      </div>
+      <p class="status">Current: <span id="status-text">Idle</span></p>
+    </div>
+
+    <div class="panel">
+      <div class="key-hints">
+        <div class="key" id="key-left" data-action="left">
+          <span class="arrow">←</span>LEFT
+          <span class="bind-label" id="label-left">←</span>
+        </div>
+        <div class="key" id="key-down" data-action="down">
+          <span class="arrow">↓</span>DOWN
+          <span class="bind-label" id="label-down">↓</span>
+        </div>
+        <div class="key" id="key-up" data-action="up">
+          <span class="arrow">↑</span>UP
+          <span class="bind-label" id="label-up">↑</span>
+        </div>
+        <div class="key" id="key-right" data-action="right">
+          <span class="arrow">→</span>RIGHT
+          <span class="bind-label" id="label-right">→</span>
+        </div>
+      </div>
+
+      <div class="special-keys">
+        <div class="special-key hey" id="key-hey" data-action="hey">
+          HEY
+          <span class="bind-label" id="label-hey">SPACE</span>
+        </div>
+        <div class="special-key" id="key-alt" data-action="alt">
+          ALT
+          <span class="bind-label" id="label-alt">Q</span>
+        </div>
+      </div>
+
+      <div class="toggle-row" id="alt-toggle">
+        <div class="toggle-switch"><div class="toggle-knob"></div></div>
+        <div class="toggle-label">
+          Alt Animations
+          <small>Press bound key or click</small>
+        </div>
+      </div>
+
+      <div class="midi-section">
+        <h3>MIDI VOICE PLAYER</h3>
+        <p class="midi-info">
+          Sample base: <strong>C3 (MIDI 48)</strong> · FL-style looped sustain<br>
+          Full piano C2–B6 · hold keys to sustain · release to stop
+        </p>
+
+        <div class="piano-wrap">
+          <div class="piano" id="piano"></div>
+        </div>
+        <p class="octave-label">
+          C2 — B6 · badge = singing direction<br>
+          <span class="kb">Green underline = keyboard-playable</span>
+        </p>
+
+        <div class="file-row">
+          <button class="midi-btn file" id="btn-load-mid">Load .mid File</button>
+          <input type="file" id="midi-file-input" accept=".mid,.midi,audio/midi,audio/x-midi" />
+          <span class="file-name" id="midi-file-name">No file loaded</span>
+        </div>
+
+        <div class="track-list" id="track-list"></div>
+
+        <div class="midi-controls">
+          <button class="midi-btn" id="btn-play-mid" disabled>Play MIDI</button>
+          <button class="midi-btn stop" id="btn-stop">Stop</button>
+          <button class="midi-btn" id="btn-demo">Demo Melody</button>
+          <button class="midi-btn" id="btn-scale">Scale</button>
+        </div>
+        <div class="midi-controls" style="margin-top:8px;">
+          <button class="midi-btn preset-song" id="btn-sword">Sword Fights on the Heights</button>
+          <button class="midi-btn preset-song" id="btn-twinkle">Twinkle Twinkle Little Star</button>
+          <button class="midi-btn preset-song" id="btn-mary">Mary Had a Little Lamb</button>
+        </div>
+        <div class="midi-controls" style="margin-top:8px;">
+          <button class="midi-btn" id="btn-record-webm">● Record WebM</button>
+          <button class="midi-btn" id="btn-record-wav">● Record WAV</button>
+          <button class="midi-btn stop" id="btn-stop-record" style="display:none;">Stop Recording</button>
+        </div>
+        <div class="midi-controls" style="margin-top:8px;">
+          <button class="midi-btn file" id="btn-rec-mid-webm" disabled title="Record loaded MIDI to WebM">Rec MIDI → WebM</button>
+          <button class="midi-btn file" id="btn-rec-mid-wav" disabled title="Record loaded MIDI to WAV">Rec MIDI → WAV</button>
+        </div>
+        <p class="midi-progress" id="midi-progress"></p>
+        <p class="midi-progress" id="record-status" style="color:#6bffb8;"></p>
+      </div>
+
+      <button class="settings-btn" id="settings-toggle">Change Keybinds</button>
+
+      <div class="keybind-panel" id="keybind-panel">
+        <h3>Keybinds</h3>
+        <div class="bind-row"><span class="bind-name">Left</span><button class="bind-btn" data-action="left" id="bind-left">←</button></div>
+        <div class="bind-row"><span class="bind-name">Down</span><button class="bind-btn" data-action="down" id="bind-down">↓</button></div>
+        <div class="bind-row"><span class="bind-name">Up</span><button class="bind-btn" data-action="up" id="bind-up">↑</button></div>
+        <div class="bind-row"><span class="bind-name">Right</span><button class="bind-btn" data-action="right" id="bind-right">→</button></div>
+        <div class="bind-row"><span class="bind-name">Hey</span><button class="bind-btn" data-action="hey" id="bind-hey">Space</button></div>
+        <div class="bind-row"><span class="bind-name">Alt Toggle</span><button class="bind-btn" data-action="alt" id="bind-alt">Q</button></div>
+        <div class="bind-actions">
+          <button id="reset-binds">Reset Defaults</button>
+          <button id="close-binds">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    Hold arrows to sing · release sustains 1.2s · last frame holds<br>
+    Hold piano keys / click to sustain notes · release to stop · MIDI pitch-shifts the voice<br>
+    Record WebM (video+audio) or WAV (audio only)
+  </footer>
+
+  <script>
+    const SPRITES = {
+      idle: [
+        'bloxbi/bloxbi-idle (1).png','bloxbi/bloxbi-idle (2).png','bloxbi/bloxbi-idle (3).png',
+        'bloxbi/bloxbi-idle (4).png','bloxbi/bloxbi-idle (5).png','bloxbi/bloxbi-idle (6).png',
+        'bloxbi/bloxbi-idle (7).png',
+      ],
+      left:  ['bloxbi/bloxbi-left (1).png','bloxbi/bloxbi-left (2).png','bloxbi/bloxbi-left (3).png','bloxbi/bloxbi-left (4).png'],
+      down:  ['bloxbi/bloxbi-down (1).png','bloxbi/bloxbi-down (2).png','bloxbi/bloxbi-down (3).png','bloxbi/bloxbi-down (4).png'],
+      up:    ['bloxbi/bloxbi-up (1).png','bloxbi/bloxbi-up (2).png','bloxbi/bloxbi-up (3).png','bloxbi/bloxbi-up (4).png'],
+      right: ['bloxbi/bloxbi-right (1).png','bloxbi/bloxbi-right (2).png','bloxbi/bloxbi-right (3).png','bloxbi/bloxbi-right (4).png','bloxbi/bloxbi-right (5).png','bloxbi/bloxbi-right (6).png'],
+      altLeft:  ['bloxbi/bloxbi-altleft.png'],
+      altDown:  ['bloxbi/bloxbi-altdown.png'],
+      altUp:    ['bloxbi/bloxbi-altup.png'],
+      altRight: ['bloxbi/bloxbi-altright.png'],
+      hey:      ['bloxbi/bloxbi-hey.png'],
+    };
+    Object.values(SPRITES).flat().forEach(src => { const i = new Image(); i.src = src; });
+
+    const DEFAULT_BINDS = {
+      left: 'ArrowLeft', down: 'ArrowDown', up: 'ArrowUp', right: 'ArrowRight',
+      hey: ' ', alt: 'q',
+    };
+    function loadBinds() {
+      try {
+        const s = localStorage.getItem('bloxbi-keybinds');
+        if (s) return { ...DEFAULT_BINDS, ...JSON.parse(s) };
+      } catch (_) {}
+      return { ...DEFAULT_BINDS };
+    }
+    function saveBinds(b) { localStorage.setItem('bloxbi-keybinds', JSON.stringify(b)); }
+    let keybinds = loadBinds();
+
+    const character = document.getElementById('character');
+    const statusText = document.getElementById('status-text');
+    const altToggle = document.getElementById('alt-toggle');
+    const keyEls = {
+      left: document.getElementById('key-left'),
+      down: document.getElementById('key-down'),
+      up: document.getElementById('key-up'),
+      right: document.getElementById('key-right'),
+      hey: document.getElementById('key-hey'),
+      alt: document.getElementById('key-alt'),
+    };
+    const labelEls = {
+      left: document.getElementById('label-left'),
+      down: document.getElementById('label-down'),
+      up: document.getElementById('label-up'),
+      right: document.getElementById('label-right'),
+      hey: document.getElementById('label-hey'),
+      alt: document.getElementById('label-alt'),
+    };
+    const bindBtns = {
+      left: document.getElementById('bind-left'),
+      down: document.getElementById('bind-down'),
+      up: document.getElementById('bind-up'),
+      right: document.getElementById('bind-right'),
+      hey: document.getElementById('bind-hey'),
+      alt: document.getElementById('bind-alt'),
+    };
+
+    let altMode = false;
+    let currentAnim = 'idle';
+    let frameIndex = 0;
+    let animTimer = null;
+    let holdKeys = new Set();
+    let activeDirection = null;
+    let sustainTimer = null;
+    let heyActive = false;
+    let heyTimeout = null;
+    let listeningFor = null;
+    let midiNoteHeld = false;
+
+    const SUSTAIN_MS = 1200;
+    const FRAME_MS = {
+      idle: 120, left: 90, down: 90, up: 90, right: 80,
+      altLeft: 1000, altDown: 1000, altUp: 1000, altRight: 1000, hey: 700,
+    };
+
+    function prettyKey(code) {
+      if (code === ' ') return 'SPACE';
+      if (code.startsWith('Arrow')) return { ArrowLeft:'←', ArrowRight:'→', ArrowUp:'↑', ArrowDown:'↓' }[code] || code;
+      if (code.length === 1) return code.toUpperCase();
+      return code;
+    }
+    function updateBindLabels() {
+      for (const a of Object.keys(labelEls)) {
+        const p = prettyKey(keybinds[a]);
+        labelEls[a].textContent = p;
+        if (bindBtns[a]) bindBtns[a].textContent = p;
+      }
+    }
+    function getAnimFrames(name) {
+      if (altMode && ['left','down','up','right'].includes(name)) {
+        return SPRITES[{ left:'altLeft', down:'altDown', up:'altUp', right:'altRight' }[name]];
+      }
+      return SPRITES[name];
+    }
+    function setFrame(src) { character.src = src; }
+    function updateStatus(text) {
+      let extra = (altMode && ['left','down','up','right'].includes(currentAnim)) ? ' (ALT)' : '';
+      statusText.textContent = text + extra;
+    }
+    function stopAnim() {
+      if (animTimer) { clearInterval(animTimer); animTimer = null; }
+    }
+    function playAnim(name) {
+      stopAnim();
+      currentAnim = name;
+      frameIndex = 0;
+      const frames = getAnimFrames(name);
+      if (!frames || !frames.length) return;
+      setFrame(frames[0]);
+      updateStatus(name.charAt(0).toUpperCase() + name.slice(1));
+      if (frames.length === 1) return;
+      const ms = FRAME_MS[name] || 100;
+      const loop = name === 'idle';
+      animTimer = setInterval(() => {
+        if (frameIndex < frames.length - 1) {
+          frameIndex++;
+          setFrame(frames[frameIndex]);
+        } else if (loop) {
+          frameIndex = 0;
+          setFrame(frames[0]);
+        } else {
+          stopAnim();
+        }
+      }, ms);
+    }
+    function clearSustain() {
+      if (sustainTimer) { clearTimeout(sustainTimer); sustainTimer = null; }
+    }
+    function returnToIdle() {
+      activeDirection = null;
+      clearSustain();
+      ['left','down','up','right'].forEach(d => keyEls[d].classList.remove('active'));
+      playAnim('idle');
+    }
+    function startSustain() {
+      clearSustain();
+      sustainTimer = setTimeout(() => {
+        sustainTimer = null;
+        if (holdKeys.size === 0 && !heyActive && !midiNoteHeld) returnToIdle();
+      }, SUSTAIN_MS);
+    }
+    function pickHeldDirection() {
+      for (const k of ['left','down','up','right']) if (holdKeys.has(k)) return k;
+      return null;
+    }
+    function pressDirection(dir, fromMidi) {
+      if (heyActive) return;
+      if (!fromMidi) {
+        holdKeys.add(dir);
+      }
+      keyEls[dir].classList.add('active');
+      clearSustain();
+      activeDirection = dir;
+      playAnim(dir);
+    }
+    function releaseDirection(dir, fromMidi) {
+      if (!fromMidi) {
+        holdKeys.delete(dir);
+        keyEls[dir].classList.remove('active');
+      }
+      if (heyActive) return;
+      const stillHeld = pickHeldDirection();
+      if (stillHeld) {
+        clearSustain();
+        activeDirection = stillHeld;
+        keyEls[stillHeld].classList.add('active');
+        playAnim(stillHeld);
+      } else if (!midiNoteHeld) {
+        startSustain();
+      }
+    }
+    function startHey() {
+      if (heyActive) return;
+      heyActive = true;
+      keyEls.hey.classList.add('active');
+      clearSustain();
+      playAnim('hey');
+      clearTimeout(heyTimeout);
+      heyTimeout = setTimeout(() => {
+        heyActive = false;
+        keyEls.hey.classList.remove('active');
+        const stillHeld = pickHeldDirection();
+        if (stillHeld) {
+          activeDirection = stillHeld;
+          keyEls[stillHeld].classList.add('active');
+          playAnim(stillHeld);
+        } else {
+          returnToIdle();
+        }
+      }, FRAME_MS.hey);
+    }
+    function setAltMode(on) {
+      altMode = !!on;
+      altToggle.classList.toggle('on', altMode);
+      keyEls.alt.classList.toggle('active', altMode);
+      if (activeDirection && !heyActive) playAnim(activeDirection);
+    }
+
+    // ── AUDIO / MIDI ──────────────────────────────────────────
+    const BASE_MIDI = 48;
+    let audioCtx = null;
+    let voiceBuffer = null;
+    let masterGain = null;
+    let mediaDest = null; // for recording
+    // midi -> { src, gain, clamped, dir, stopTimer }
+    let activeNotes = new Map();
+    let demoPlaying = false;
+    let demoTimeouts = [];
+    let midiFilePlaying = false;
+    let midiFileTimeouts = [];
+    let loadedMidi = null; // { tracks: [{name, notes:[{t, midi, dur, vel}]}], ticksPerBeat, tempo }
+    let mutedTracks = new Set();
+
+    function midiToDirection(midi) {
+      const pc = ((midi % 12) + 12) % 12;
+      if (pc <= 2) return 'left';
+      if (pc <= 5) return 'down';
+      if (pc <= 8) return 'up';
+      return 'right';
+    }
+    const DIR_ARROWS = { left: '←', down: '↓', up: '↑', right: '→' };
+
+    async function initAudio() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(audioCtx.destination);
+      mediaDest = audioCtx.createMediaStreamDestination();
+      masterGain.connect(mediaDest);
+      // Keep audio track alive for MediaRecorder even when no notes play
+      try {
+        var keepAlive = audioCtx.createOscillator();
+        var keepGain = audioCtx.createGain();
+        keepGain.gain.value = 0.00001; // inaudible
+        keepAlive.connect(keepGain);
+        keepGain.connect(mediaDest);
+        keepAlive.start();
+      } catch (_) {}
+      const res = await fetch('bloxbi/bloxbi-voice.wav');
+      const arr = await res.arrayBuffer();
+      voiceBuffer = await audioCtx.decodeAudioData(arr);
+    }
+
+    function updateMidiNoteHeld() {
+      const any = activeNotes.size > 0;
+      if (any && !midiNoteHeld) {
+        midiNoteHeld = true;
+      } else if (!any && midiNoteHeld) {
+        midiNoteHeld = false;
+        // release the last direction visual if nothing else holding
+        if (holdKeys.size === 0 && !heyActive && !midiFilePlaying) startSustain();
+      }
+    }
+
+    // Sustain loop — sample is volume-flattened with a seamless baked loop region
+    const SUSTAIN_LOOP_START = 0.308277;
+    const SUSTAIN_LOOP_END   = 0.371134;
+
+    function startVoiceNote(midi, velocity) {
+      velocity = velocity == null ? 0.9 : Math.max(0.15, Math.min(1, velocity));
+      if (!audioCtx || !voiceBuffer) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (activeNotes.has(midi)) stopVoiceNote(midi, true);
+
+      const clamped = Math.max(24, Math.min(108, midi));
+      const semitones = clamped - BASE_MIDI;
+      const rate = Math.pow(2, semitones / 12);
+      const now = audioCtx.currentTime;
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = voiceBuffer;
+      src.loop = true;
+      src.loopStart = SUSTAIN_LOOP_START;
+      src.loopEnd = SUSTAIN_LOOP_END;
+      src.playbackRate.value = rate;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(velocity, now + 0.02);
+
+      src.connect(gain);
+      gain.connect(masterGain);
+      src.start(now);
+
+      const dir = midiToDirection(clamped);
+      activeNotes.set(midi, {
+        src: src,
+        gain: gain,
+        clamped: clamped,
+        dir: dir,
+        velocity: velocity,
+        rate: rate
+      });
+      pressDirection(dir, true);
+      updateMidiNoteHeld();
+    }
+
+    function stopVoiceNote(midi, immediate) {
+      const note = activeNotes.get(midi);
+      if (!note) return;
+      activeNotes.delete(midi);
+      const now = audioCtx.currentTime;
+      const fade = immediate ? 0.025 : 0.09;
+      try {
+        note.gain.gain.cancelScheduledValues(now);
+        note.gain.gain.setValueAtTime(Math.max(0.001, note.gain.gain.value), now);
+        note.gain.gain.linearRampToValueAtTime(0.001, now + fade);
+        if (note.src) note.src.stop(now + fade + 0.03);
+        if (note.sources) {
+          note.sources.forEach(function(s) {
+            try { s.src.stop(now + fade + 0.03); } catch (_) {}
+          });
+        }
+      } catch (_) {}
+      var dirStillUsed = false;
+      activeNotes.forEach(function(n) { if (n.dir === note.dir) dirStillUsed = true; });
+      if (!dirStillUsed && !holdKeys.has(note.dir)) {
+        keyEls[note.dir].classList.remove('active');
+      }
+      updateMidiNoteHeld();
+    }
+
+    // One-shot / timed note (used by MIDI files & demos). Holds for duration then releases.
+    function playVoiceNote(midi, duration, velocity) {
+      duration = duration || 0.7;
+      velocity = velocity == null ? 0.9 : Math.max(0.15, Math.min(1, velocity));
+      if (!audioCtx || !voiceBuffer) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      // For very short notes, use non-looping one-shot to avoid loop artifacts
+      if (duration < 0.35) {
+        if (activeNotes.has(midi)) stopVoiceNote(midi, true);
+        const clamped = Math.max(24, Math.min(108, midi));
+        const src = audioCtx.createBufferSource();
+        src.buffer = voiceBuffer;
+        const semitones = clamped - BASE_MIDI;
+        src.playbackRate.value = Math.pow(2, semitones / 12);
+        const gain = audioCtx.createGain();
+        const now = audioCtx.currentTime;
+        const playDur = Math.min(duration, voiceBuffer.duration / src.playbackRate.value);
+        gain.gain.setValueAtTime(velocity, now);
+        gain.gain.linearRampToValueAtTime(velocity, now + playDur * 0.55);
+        gain.gain.linearRampToValueAtTime(0.001, now + playDur);
+        src.connect(gain);
+        gain.connect(masterGain);
+        src.start(now);
+        src.stop(now + playDur + 0.03);
+        const dir = midiToDirection(clamped);
+        activeNotes.set(midi, { src: src, gain: gain, clamped: clamped, dir: dir, velocity: velocity });
+        pressDirection(dir, true);
+        updateMidiNoteHeld();
+        const to = setTimeout(function() {
+          if (activeNotes.get(midi) && activeNotes.get(midi).src === src) {
+            activeNotes.delete(midi);
+            var dirStillUsed = false;
+            activeNotes.forEach(function(n) { if (n.dir === dir) dirStillUsed = true; });
+            if (!dirStillUsed && !holdKeys.has(dir)) {
+              keyEls[dir].classList.remove('active');
+            }
+            updateMidiNoteHeld();
+          }
+        }, playDur * 1000 + 40);
+        if (midiFilePlaying || demoPlaying) midiFileTimeouts.push(to);
+        return;
+      }
+
+      // Longer notes: start sustained then auto-release
+      startVoiceNote(midi, velocity);
+      const releaseTo = setTimeout(function() {
+        stopVoiceNote(midi);
+      }, duration * 1000);
+      const note = activeNotes.get(midi);
+      if (note) note.stopTimer = releaseTo;
+      if (midiFilePlaying || demoPlaying) midiFileTimeouts.push(releaseTo);
+    }
+
+    function stopAllAudio() {
+      // stop every active note
+      const mids = Array.from(activeNotes.keys());
+      mids.forEach(function(m) { stopVoiceNote(m, true); });
+      activeNotes.clear();
+      demoTimeouts.forEach(clearTimeout);
+      demoTimeouts = [];
+      midiFileTimeouts.forEach(clearTimeout);
+      midiFileTimeouts = [];
+      demoPlaying = false;
+      midiFilePlaying = false;
+      document.getElementById('btn-demo').classList.remove('playing');
+      document.getElementById('btn-scale').classList.remove('playing');
+      ['btn-sword','btn-twinkle','btn-mary'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('playing'); });
+      document.getElementById('btn-play-mid').classList.remove('playing');
+      document.getElementById('midi-progress').textContent = '';
+      midiNoteHeld = false;
+      if (holdKeys.size === 0 && !heyActive) returnToIdle();
+    }
+
+    // Full visual piano: C2 (36) → B6 (95)
+    const PIANO_LOW = 36;
+    const PIANO_HIGH = 95;
+    const NOTE_NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+    const WHITE = {0:1,2:1,4:1,5:1,7:1,9:1,11:1};
+    const pianoEl = document.getElementById('piano');
+    const pianoKeyEls = {};
+
+    // Keyboard-playable notes only (PC keyboards can't cover full piano).
+    // Layout inspired by standard DAW mapping, shifted for more range:
+    //   Z-row  = C3 octave (48–59)
+    //   A-row  = extra black/white fillers where needed
+    //   Q-row  = C4 octave (60–71)
+    //   1-row  = C5 octave start (72–83)  — numbers + = for black keys
+    // More keys than before: three full octaves on keyboard.
+    const KB_MAP = {
+      // C3 octave (bottom)
+      'z':48,'s':49,'x':50,'d':51,'c':52,'v':53,
+      'g':54,'b':55,'h':56,'n':57,'j':58,'m':59,
+      // C4 octave (middle) — note: Q is alt by default, so use A-row for C4 start if Q conflicts
+      // We still map q/w/... ; alt bind is checked first so if Q is alt, piano skips it
+      'q':60,'2':61,'w':62,'3':63,'e':64,'r':65,
+      '5':66,'t':67,'6':68,'y':69,'7':70,'u':71,
+      // C5 octave (top) — more keys
+      'i':72,'9':73,'o':74,'0':75,'p':76,'[':77,
+      '=':78,']':79,'\\':81,  // sparse blacks; 80=G# missing on many layouts
+      // Extra low: A-row for C2-ish helpers (optional extras)
+      'a':47,  // B2
+      'f':54,  // F#3 already on g, keep
+      ',':60,  // comma as alt C4
+      '.':62,
+      '/':64,
+      // Number row extras for C5 blacks already above
+      '8':71,  // B4 helper
+      '-':76,  // E5 helper
+    };
+    // Clean unique: build set of playable midi numbers
+    const KB_PLAYABLE = new Set(Object.values(KB_MAP));
+
+    function buildPiano() {
+      pianoEl.innerHTML = '';
+      for (var m = PIANO_LOW; m <= PIANO_HIGH; m++) {
+        var pc = m % 12;
+        var isWhite = !!WHITE[pc];
+        var key = document.createElement('div');
+        key.className = 'piano-key ' + (isWhite ? 'white' : 'black');
+        if (KB_PLAYABLE.has(m)) key.classList.add('kb-playable');
+        key.dataset.midi = m;
+        var dir = midiToDirection(m);
+        var oct = Math.floor(m / 12) - 1;
+        var label = (pc === 0) ? ('C' + oct) : NOTE_NAMES[pc];
+        key.innerHTML = '<span class="dir-badge">' + DIR_ARROWS[dir] + '</span>' + label;
+        (function(midi, el) {
+          var down = function(e) {
+            e.preventDefault();
+            if (el.classList.contains('active')) return;
+            el.classList.add('active');
+            initAudio().then(function() { startVoiceNote(midi, 0.9); });
+          };
+          var up = function() {
+            if (!el.classList.contains('active')) return;
+            el.classList.remove('active');
+            stopVoiceNote(midi);
+          };
+          el.addEventListener('mousedown', down);
+          el.addEventListener('mouseup', up);
+          el.addEventListener('mouseleave', up);
+          el.addEventListener('touchstart', down, { passive: false });
+          el.addEventListener('touchend', up);
+          el.addEventListener('touchcancel', up);
+        })(m, key);
+        pianoEl.appendChild(key);
+        pianoKeyEls[m] = key;
+      }
+      // Scroll so C3–C5 region is visible by default
+      requestAnimationFrame(function() {
+        var c3 = pianoKeyEls[48];
+        if (c3) {
+          var wrap = pianoEl.parentElement;
+          wrap.scrollLeft = Math.max(0, c3.offsetLeft - 40);
+        }
+      });
+    }
+    buildPiano();
+
+    // ── Simple SMF (Standard MIDI File) parser ────────────────
+    function readVarLen(view, offset) {
+      var value = 0;
+      while (true) {
+        var b = view.getUint8(offset++);
+        value = (value << 7) | (b & 0x7f);
+        if ((b & 0x80) === 0) break;
+      }
+      return { value: value, offset: offset };
+    }
+
+    function parseMidiFile(arrayBuffer) {
+      var view = new DataView(arrayBuffer);
+      // Header
+      if (view.getUint32(0) !== 0x4d546864) throw new Error('Not a MIDI file (missing MThd)');
+      var headerLen = view.getUint32(4);
+      var format = view.getUint16(8);
+      var numTracks = view.getUint16(10);
+      var division = view.getUint16(12);
+      var ticksPerBeat = division & 0x7fff;
+      if (division & 0x8000) ticksPerBeat = 480; // SMPTE fallback
+
+      var tracks = [];
+      var offset = 8 + headerLen;
+      var globalTempo = 500000; // default 120 BPM (us per quarter)
+
+      for (var t = 0; t < numTracks; t++) {
+        if (offset + 8 > view.byteLength) break;
+        if (view.getUint32(offset) !== 0x4d54726b) break; // MTrk
+        var trackLen = view.getUint32(offset + 4);
+        var trackEnd = offset + 8 + trackLen;
+        offset += 8;
+
+        var notes = [];
+        var name = 'Track ' + (t + 1);
+        var tick = 0;
+        var runningStatus = 0;
+        var activeNotes = {}; // key: channel*128+note -> startTick
+
+        while (offset < trackEnd) {
+          var vl = readVarLen(view, offset);
+          tick += vl.value;
+          offset = vl.offset;
+          if (offset >= trackEnd) break;
+
+          var status = view.getUint8(offset);
+          if (status < 0x80) {
+            // running status
+            status = runningStatus;
+          } else {
+            offset++;
+            runningStatus = status;
+          }
+
+          var type = status & 0xf0;
+          var channel = status & 0x0f;
+
+          if (status === 0xff) {
+            // meta
+            var metaType = view.getUint8(offset++);
+            var metaLen = readVarLen(view, offset);
+            offset = metaLen.offset;
+            var metaDataStart = offset;
+            offset += metaLen.value;
+            if (metaType === 0x03 && metaLen.value > 0) {
+              // track name
+              try {
+                var chars = [];
+                for (var i = 0; i < metaLen.value; i++) chars.push(String.fromCharCode(view.getUint8(metaDataStart + i)));
+                name = chars.join('').trim() || name;
+              } catch (_) {}
+            } else if (metaType === 0x51 && metaLen.value === 3) {
+              // tempo
+              globalTempo = (view.getUint8(metaDataStart) << 16) |
+                            (view.getUint8(metaDataStart + 1) << 8) |
+                             view.getUint8(metaDataStart + 2);
+            }
+          } else if (type === 0x90 || type === 0x80) {
+            var note = view.getUint8(offset++);
+            var vel = view.getUint8(offset++);
+            var key = channel * 128 + note;
+            if (type === 0x90 && vel > 0) {
+              activeNotes[key] = { tick: tick, vel: vel };
+            } else {
+              // note off
+              if (activeNotes[key] != null) {
+                var start = activeNotes[key];
+                var durTicks = Math.max(1, tick - start.tick);
+                notes.push({
+                  t: start.tick,
+                  midi: note,
+                  durTicks: durTicks,
+                  vel: start.vel / 127
+                });
+                delete activeNotes[key];
+              }
+            }
+          } else if (type === 0xa0 || type === 0xb0 || type === 0xe0) {
+            offset += 2;
+          } else if (type === 0xc0 || type === 0xd0) {
+            offset += 1;
+          } else if (status === 0xf0 || status === 0xf7) {
+            var sysexLen = readVarLen(view, offset);
+            offset = sysexLen.offset + sysexLen.value;
+          } else {
+            // unknown — bail track
+            break;
+          }
+        }
+
+        // close hanging notes
+        Object.keys(activeNotes).forEach(function(k) {
+          var start = activeNotes[k];
+          notes.push({
+            t: start.tick,
+            midi: parseInt(k, 10) % 128,
+            durTicks: Math.max(1, tick - start.tick),
+            vel: start.vel / 127
+          });
+        });
+
+        notes.sort(function(a, b) { return a.t - b.t; });
+        tracks.push({ name: name, notes: notes, index: t });
+        offset = trackEnd;
+      }
+
+      return {
+        format: format,
+        ticksPerBeat: ticksPerBeat,
+        tempoUs: globalTempo,
+        tracks: tracks
+      };
+    }
+
+    function ticksToSeconds(ticks, ticksPerBeat, tempoUs) {
+      return (ticks / ticksPerBeat) * (tempoUs / 1e6);
+    }
+
+    function renderTrackList() {
+      var list = document.getElementById('track-list');
+      list.innerHTML = '';
+      if (!loadedMidi) {
+        list.classList.remove('visible');
+        return;
+      }
+      list.classList.add('visible');
+      loadedMidi.tracks.forEach(function(tr, i) {
+        var row = document.createElement('div');
+        row.className = 'track-row';
+        var id = 'track-mute-' + i;
+        var checked = !mutedTracks.has(i) ? 'checked' : '';
+        var noteCount = tr.notes.length;
+        row.innerHTML =
+          '<label for="' + id + '">' +
+            '<input type="checkbox" id="' + id + '" data-track="' + i + '" ' + checked + ' />' +
+            '<span>' + (tr.name || ('Track ' + (i + 1))) + '</span>' +
+          '</label>' +
+          '<span class="track-meta">' + noteCount + ' notes</span>';
+        list.appendChild(row);
+      });
+      list.querySelectorAll('input[type=checkbox]').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+          var idx = parseInt(cb.dataset.track, 10);
+          if (cb.checked) mutedTracks.delete(idx);
+          else mutedTracks.add(idx);
+        });
+      });
+    }
+
+    function playLoadedMidi() {
+      if (!loadedMidi || midiFilePlaying) return;
+      stopAllAudio();
+      midiFilePlaying = true;
+      document.getElementById('btn-play-mid').classList.add('playing');
+
+      var tpq = loadedMidi.ticksPerBeat;
+      var tempo = loadedMidi.tempoUs;
+      var allEvents = [];
+
+      loadedMidi.tracks.forEach(function(tr, ti) {
+        if (mutedTracks.has(ti)) return;
+        tr.notes.forEach(function(n) {
+          allEvents.push({
+            time: ticksToSeconds(n.t, tpq, tempo),
+            midi: n.midi,
+            dur: ticksToSeconds(n.durTicks, tpq, tempo),
+            vel: n.vel
+          });
+        });
+      });
+      allEvents.sort(function(a, b) { return a.time - b.time; });
+
+      if (allEvents.length === 0) {
+        document.getElementById('midi-progress').textContent = 'All tracks muted or empty';
+        midiFilePlaying = false;
+        document.getElementById('btn-play-mid').classList.remove('playing');
+        return;
+      }
+
+      var totalDur = 0;
+      allEvents.forEach(function(ev) {
+        totalDur = Math.max(totalDur, ev.time + ev.dur);
+      });
+
+      initAudio().then(function() {
+        allEvents.forEach(function(ev) {
+          var to = setTimeout(function() {
+            if (!midiFilePlaying) return;
+            var k = pianoKeyEls[ev.midi];
+            if (k) {
+              k.classList.add('active');
+              setTimeout(function() { k.classList.remove('active'); }, Math.min(ev.dur, 0.8) * 900);
+            }
+            playVoiceNote(ev.midi, Math.max(0.08, Math.min(ev.dur, 2.5)), ev.vel);
+          }, ev.time * 1000);
+          midiFileTimeouts.push(to);
+        });
+
+        // progress ticks
+        var start = performance.now();
+        function tickProg() {
+          if (!midiFilePlaying) return;
+          var elapsed = (performance.now() - start) / 1000;
+          var pct = Math.min(100, (elapsed / totalDur) * 100);
+          document.getElementById('midi-progress').innerHTML =
+            'Playing · <span>' + elapsed.toFixed(1) + 's</span> / ' + totalDur.toFixed(1) + 's (' + pct.toFixed(0) + '%)';
+          if (elapsed < totalDur + 0.3) {
+            midiFileTimeouts.push(setTimeout(tickProg, 200));
+          }
+        }
+        tickProg();
+
+        var endTo = setTimeout(function() {
+          midiFilePlaying = false;
+          document.getElementById('btn-play-mid').classList.remove('playing');
+          document.getElementById('midi-progress').textContent = 'Finished';
+          if (holdKeys.size === 0 && !heyActive) returnToIdle();
+          // Auto-stop recording if this was a MIDI→record session
+          if (window._recordMidiAutoStop && isRecording) {
+            window._recordMidiAutoStop = false;
+            setTimeout(function() { stopRecording(); }, 200);
+          }
+        }, totalDur * 1000 + 150);
+        midiFileTimeouts.push(endTo);
+      });
+    }
+
+    document.getElementById('btn-load-mid').addEventListener('click', function() {
+      document.getElementById('midi-file-input').click();
+    });
+
+    document.getElementById('midi-file-input').addEventListener('change', function(e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var nameEl = document.getElementById('midi-file-name');
+      nameEl.textContent = file.name;
+      nameEl.classList.add('has');
+      var reader = new FileReader();
+      reader.onload = function() {
+        try {
+          loadedMidi = parseMidiFile(reader.result);
+          mutedTracks = new Set();
+          // Auto-mute empty tracks
+          loadedMidi.tracks.forEach(function(tr, i) {
+            if (tr.notes.length === 0) mutedTracks.add(i);
+          });
+          renderTrackList();
+          document.getElementById('btn-play-mid').disabled = false;
+          document.getElementById('btn-rec-mid-webm').disabled = false;
+          document.getElementById('btn-rec-mid-wav').disabled = false;
+          var totalNotes = loadedMidi.tracks.reduce(function(s, tr) { return s + tr.notes.length; }, 0);
+          var bpm = Math.round(60000000 / loadedMidi.tempoUs);
+          document.getElementById('midi-progress').innerHTML =
+            'Loaded · <span>' + loadedMidi.tracks.length + ' tracks</span> · ' + totalNotes + ' notes · ~' + bpm + ' BPM';
+        } catch (err) {
+          loadedMidi = null;
+          document.getElementById('btn-play-mid').disabled = true;
+          var _rmw = document.getElementById('btn-rec-mid-webm'); if (_rmw) _rmw.disabled = true;
+          var _rmv = document.getElementById('btn-rec-mid-wav'); if (_rmv) _rmv.disabled = true;
+          renderTrackList();
+          document.getElementById('midi-progress').textContent = 'Parse error: ' + (err.message || err);
+          nameEl.classList.remove('has');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-play-mid').addEventListener('click', function() {
+      if (midiFilePlaying) {
+        stopAllAudio();
+        return;
+      }
+      playLoadedMidi();
+    });
+
+    function scheduleMelody(notes, bpm) {
+      stopAllAudio();
+      demoPlaying = true;
+      initAudio().then(function() {
+        var beat = 60 / bpm;
+        var t = 0;
+        notes.forEach(function(item) {
+          var midi = item[0], beats = item[1];
+          var dur = beats * beat;
+          var to = setTimeout(function() {
+            if (!demoPlaying) return;
+            var k = pianoKeyEls[midi];
+            if (k) {
+              k.classList.add('active');
+              setTimeout(function() { k.classList.remove('active'); }, dur * 900);
+            }
+            playVoiceNote(midi, dur * 0.95);
+          }, t * 1000);
+          demoTimeouts.push(to);
+          t += dur;
+        });
+        var endTo = setTimeout(function() {
+          demoPlaying = false;
+          document.getElementById('btn-demo').classList.remove('playing');
+          document.getElementById('btn-scale').classList.remove('playing');
+          ['btn-sword','btn-twinkle','btn-mary'].forEach(function(id){ var e=document.getElementById(id); if(e) e.classList.remove('playing'); });
+        }, t * 1000 + 100);
+        demoTimeouts.push(endTo);
+      });
+    }
+
+    document.getElementById('btn-demo').addEventListener('click', function() {
+      document.getElementById('btn-demo').classList.add('playing');
+      scheduleMelody([
+        [48,0.5],[52,0.5],[55,0.5],[60,1],
+        [59,0.5],[57,0.5],[55,1],
+        [53,0.5],[52,0.5],[50,0.5],[48,1.5]
+      ], 130);
+    });
+
+    document.getElementById('btn-scale').addEventListener('click', function() {
+      document.getElementById('btn-scale').classList.add('playing');
+      var notes = [];
+      for (var m = 48; m <= 72; m++) notes.push([m, 0.28]);
+      for (var m2 = 71; m2 >= 48; m2--) notes.push([m2, 0.28]);
+      scheduleMelody(notes, 150);
+    });
+
+    // ── PRESET SONGS ────────────────────────────────────────
+    var PRESET_BTN_IDS = ['btn-sword', 'btn-twinkle', 'btn-mary'];
+
+    // Turns a string of keyboard letters (using the piano KB_MAP) into [midi, beats] notes
+    function keysToNotes(str, beats) {
+      var out = [];
+      str.split('').forEach(function(ch) {
+        var m = KB_MAP[ch.toLowerCase()];
+        if (m !== undefined) out.push([m, beats]);
+      });
+      return out;
+    }
+
+    function playPreset(btnId, notes, bpm) {
+      PRESET_BTN_IDS.forEach(function(id) { document.getElementById(id).classList.remove('playing'); });
+      document.getElementById(btnId).classList.add('playing');
+      scheduleMelody(notes, bpm);
+    }
+
+    document.getElementById('btn-sword').addEventListener('click', function() {
+      playPreset('btn-sword',
+        keysToNotes('zvbzvbzvzvbzvbzvzvhzvhzvzvhzvhzvzvbzvbzvzvbzvbzvzvjzvjzvzvjzvjzh', 0.5), 160);
+    });
+
+    // C=60 D=62 E=64 F=65 G=67 A=69
+    document.getElementById('btn-twinkle').addEventListener('click', function() {
+      playPreset('btn-twinkle', [
+        [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
+        [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],
+        [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],
+        [67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],
+        [60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],
+        [65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]
+      ], 120);
+    });
+
+    document.getElementById('btn-mary').addEventListener('click', function() {
+      playPreset('btn-mary', [
+        [64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,2],
+        [62,1],[62,1],[62,2],[64,1],[67,1],[67,2],
+        [64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,1],[64,1],
+        [62,1],[62,1],[64,1],[62,1],[60,3]
+      ], 120);
+    });
+
+    document.getElementById('btn-stop').addEventListener('click', stopAllAudio);
+
+    // ── RECORDING (WebM video + audio, WAV audio-only) ──────────
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let isRecording = false;
+    let recordMode = null; // 'webm' | 'wav'
+    let wavRecorder = null; // { processor, buffers, sampleRate }
+    let recordCanvas = null;
+    let recordAnimId = null;
+
+    function setRecordUI(recording, mode) {
+      isRecording = recording;
+      const webmBtn = document.getElementById('btn-record-webm');
+      const wavBtn = document.getElementById('btn-record-wav');
+      const stopBtn = document.getElementById('btn-stop-record');
+      const status = document.getElementById('record-status');
+      if (recording) {
+        webmBtn.style.display = 'none';
+        wavBtn.style.display = 'none';
+        stopBtn.style.display = '';
+        stopBtn.classList.add('recording');
+        status.textContent = mode === 'webm'
+          ? 'Recording WebM (stage + voice)… play notes, then Stop'
+          : 'Recording WAV (voice only)… play notes, then Stop';
+      } else {
+        webmBtn.style.display = '';
+        wavBtn.style.display = '';
+        stopBtn.style.display = 'none';
+        stopBtn.classList.remove('recording');
+        status.textContent = '';
+      }
+    }
+
+    function downloadBlob(blob, filename) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function() {
+        URL.revokeObjectURL(a.href);
+        a.remove();
+      }, 2000);
+    }
+
+    // Encode Float32 mono/stereo PCM buffers to 16-bit WAV
+    function encodeWav(buffers, sampleRate) {
+      var numChannels = 1;
+      var length = 0;
+      for (var i = 0; i < buffers.length; i++) length += buffers[i].length;
+      var pcm = new Float32Array(length);
+      var offset = 0;
+      for (var j = 0; j < buffers.length; j++) {
+        pcm.set(buffers[j], offset);
+        offset += buffers[j].length;
+      }
+      var buffer = new ArrayBuffer(44 + pcm.length * 2);
+      var view = new DataView(buffer);
+      function writeStr(v, o, s) { for (var k = 0; k < s.length; k++) v.setUint8(o + k, s.charCodeAt(k)); }
+      writeStr(view, 0, 'RIFF');
+      view.setUint32(4, 36 + pcm.length * 2, true);
+      writeStr(view, 8, 'WAVE');
+      writeStr(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * numChannels * 2, true);
+      view.setUint16(32, numChannels * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(view, 36, 'data');
+      view.setUint32(40, pcm.length * 2, true);
+      var idx = 44;
+      for (var n = 0; n < pcm.length; n++, idx += 2) {
+        var s = Math.max(-1, Math.min(1, pcm[n]));
+        view.setInt16(idx, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function startCanvasCapture() {
+      var stage = document.querySelector('.stage');
+      var img = document.getElementById('character');
+      recordCanvas = document.createElement('canvas');
+      var w = Math.max(320, stage.clientWidth || 380);
+      var h = Math.max(320, stage.clientHeight || 380);
+      // Keep size moderate for better encoder compatibility
+      recordCanvas.width = w;
+      recordCanvas.height = h;
+      var ctx = recordCanvas.getContext('2d', { alpha: false });
+
+      function drawFrame() {
+        // Always paint a frame (even before isRecording flips) so the stream has data
+        var g = ctx.createRadialGradient(w * 0.5, h * 0.7, 0, w * 0.5, h * 0.7, w * 0.7);
+        g.addColorStop(0, '#2a1a4a');
+        g.addColorStop(1, '#12081f');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = false;
+        if (img && img.complete && img.naturalWidth) {
+          var maxW = w * 0.92;
+          var maxH = h * 0.92;
+          var scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+          var dw = img.naturalWidth * scale;
+          var dh = img.naturalHeight * scale;
+          var dx = (w - dw) / 2;
+          var dy = (h - dh) / 2;
+          try { ctx.drawImage(img, dx, dy, dw, dh); } catch (_) {}
+        }
+        if (isRecording && recordMode === 'webm') {
+          recordAnimId = requestAnimationFrame(drawFrame);
+        } else {
+          recordAnimId = null;
+        }
+      }
+      // Paint first frame immediately, then keep going once recording flag is set
+      drawFrame();
+      // Restart loop shortly after startRecording sets isRecording=true
+      setTimeout(function() {
+        if (isRecording && recordMode === 'webm' && !recordAnimId) {
+          drawFrame();
+        }
+      }, 30);
+      var stream = recordCanvas.captureStream(30);
+      return stream;
+    }
+
+    function pickWebmMime() {
+      var candidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      for (var i = 0; i < candidates.length; i++) {
+        if (window.MediaRecorder && MediaRecorder.isTypeSupported(candidates[i])) {
+          return candidates[i];
+        }
+      }
+      return '';
+    }
+
+    async function startRecording(mode) {
+      if (isRecording) return;
+      var status = document.getElementById('record-status');
+      try {
+        await initAudio();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+      } catch (err) {
+        status.textContent = 'Audio init failed: ' + (err.message || err);
+        return;
+      }
+
+      recordedChunks = [];
+      recordMode = mode;
+
+      if (mode === 'webm') {
+        if (!window.MediaRecorder) {
+          status.textContent = 'MediaRecorder not supported in this browser';
+          recordMode = null;
+          return;
+        }
+        var mime = pickWebmMime();
+        if (!mime) {
+          status.textContent = 'No WebM video MIME type supported';
+          recordMode = null;
+          return;
+        }
+
+        // Set recording flag BEFORE capturing so the draw loop stays alive
+        isRecording = true;
+        var videoStream;
+        try {
+          videoStream = startCanvasCapture();
+        } catch (err) {
+          isRecording = false;
+          recordMode = null;
+          status.textContent = 'Canvas capture failed: ' + (err.message || err);
+          return;
+        }
+
+        var tracks = [];
+        var vTracks = videoStream.getVideoTracks();
+        if (!vTracks.length) {
+          isRecording = false;
+          recordMode = null;
+          status.textContent = 'No video track from canvas';
+          return;
+        }
+        tracks.push(vTracks[0]);
+
+        // Prefer audio from MediaStreamDestination; fall back silently if missing
+        if (mediaDest && mediaDest.stream) {
+          var aTracks = mediaDest.stream.getAudioTracks();
+          if (aTracks.length) tracks.push(aTracks[0]);
+        }
+
+        var combined = new MediaStream(tracks);
+        try {
+          mediaRecorder = new MediaRecorder(combined, {
+            mimeType: mime,
+            videoBitsPerSecond: 2500000,
+            audioBitsPerSecond: 128000
+          });
+        } catch (err) {
+          // Retry without bitrate hints / mime
+          try {
+            mediaRecorder = new MediaRecorder(combined);
+            mime = mediaRecorder.mimeType || 'video/webm';
+          } catch (err2) {
+            isRecording = false;
+            recordMode = null;
+            status.textContent = 'MediaRecorder error: ' + (err2.message || err2);
+            return;
+          }
+        }
+
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+        mediaRecorder.onerror = function(e) {
+          status.textContent = 'Recorder error: ' + ((e.error && e.error.message) || 'unknown');
+        };
+        mediaRecorder.onstop = function() {
+          if (recordAnimId) { cancelAnimationFrame(recordAnimId); recordAnimId = null; }
+          // Stop tracks
+          try {
+            combined.getTracks().forEach(function(t) { t.stop(); });
+          } catch (_) {}
+
+          if (!recordedChunks.length) {
+            status.textContent = 'Recording produced no data — try again';
+            mediaRecorder = null;
+            return;
+          }
+          var blob = new Blob(recordedChunks, { type: mime || 'video/webm' });
+          if (blob.size < 1000) {
+            status.textContent = 'Recording too small (' + blob.size + ' bytes) — play notes while recording';
+            mediaRecorder = null;
+            recordedChunks = [];
+            return;
+          }
+          var ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+          downloadBlob(blob, 'bloxbi-' + ts + '.webm');
+          status.textContent = 'WebM saved (' + (blob.size / 1024).toFixed(0) + ' KB)';
+          setTimeout(function() {
+            if (!isRecording) status.textContent = '';
+          }, 5000);
+          mediaRecorder = null;
+          recordedChunks = [];
+        };
+
+        try {
+          mediaRecorder.start(100); // timeslice so we always get chunks
+        } catch (err) {
+          isRecording = false;
+          recordMode = null;
+          status.textContent = 'Failed to start recorder: ' + (err.message || err);
+          return;
+        }
+        // UI (isRecording already true)
+        setRecordUI(true, 'webm');
+        status.textContent = 'Recording WebM… play notes, then Stop';
+      } else {
+        // WAV: tap the master output via ScriptProcessor
+        var buffers = [];
+        var sr = audioCtx.sampleRate;
+        var proc = audioCtx.createScriptProcessor(4096, 1, 1);
+        proc.onaudioprocess = function(e) {
+          if (!isRecording || recordMode !== 'wav') return;
+          var input = e.inputBuffer.getChannelData(0);
+          buffers.push(new Float32Array(input));
+        };
+        var silent = audioCtx.createGain();
+        silent.gain.value = 0;
+        masterGain.connect(proc);
+        proc.connect(silent);
+        silent.connect(audioCtx.destination);
+        wavRecorder = { processor: proc, silent: silent, buffers: buffers, sampleRate: sr };
+        setRecordUI(true, 'wav');
+        status.textContent = 'Recording WAV… play notes, then Stop';
+      }
+    }
+
+    function stopRecording() {
+      if (!isRecording && !(mediaRecorder && mediaRecorder.state === 'recording')) return;
+      var status = document.getElementById('record-status');
+
+      if (recordMode === 'webm' && mediaRecorder) {
+        try {
+          if (mediaRecorder.state === 'recording') {
+            // Flush final chunk then stop
+            try { mediaRecorder.requestData(); } catch (_) {}
+            mediaRecorder.stop();
+          }
+        } catch (err) {
+          status.textContent = 'Stop failed: ' + (err.message || err);
+        }
+        setRecordUI(false);
+      } else if (recordMode === 'wav' && wavRecorder) {
+        isRecording = false;
+        try {
+          masterGain.disconnect(wavRecorder.processor);
+          wavRecorder.processor.disconnect();
+          wavRecorder.silent.disconnect();
+        } catch (_) {}
+        if (!wavRecorder.buffers.length) {
+          status.textContent = 'WAV recording was empty';
+          wavRecorder = null;
+          setRecordUI(false);
+          recordMode = null;
+          return;
+        }
+        var blob = encodeWav(wavRecorder.buffers, wavRecorder.sampleRate);
+        var ts = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+        downloadBlob(blob, 'bloxbi-' + ts + '.wav');
+        status.textContent = 'WAV saved (' + (blob.size / 1024).toFixed(0) + ' KB)';
+        setTimeout(function() {
+          if (!isRecording) status.textContent = '';
+        }, 5000);
+        wavRecorder = null;
+        setRecordUI(false);
+      } else {
+        setRecordUI(false);
+      }
+      recordMode = null;
+    }
+
+    
+    document.getElementById('btn-record-webm').addEventListener('click', function() {
+      window._recordMidiAutoStop = false;
+      startRecording('webm');
+    });
+    document.getElementById('btn-record-wav').addEventListener('click', function() {
+      window._recordMidiAutoStop = false;
+      startRecording('wav');
+    });
+    document.getElementById('btn-stop-record').addEventListener('click', stopRecording);
+
+    async function recordMidiTo(mode) {
+      if (!loadedMidi) {
+        document.getElementById('record-status').textContent = 'Load a .mid file first';
+        return;
+      }
+      if (isRecording) {
+        document.getElementById('record-status').textContent = 'Already recording — stop first';
+        return;
+      }
+      window._recordMidiAutoStop = true;
+      await startRecording(mode);
+      if (!isRecording) {
+        window._recordMidiAutoStop = false;
+        return;
+      }
+      // Small delay so MediaRecorder is rolling before first notes
+      setTimeout(function() {
+        if (!isRecording) return;
+        playLoadedMidi();
+        document.getElementById('record-status').textContent =
+          (mode === 'webm' ? 'Recording MIDI → WebM…' : 'Recording MIDI → WAV…') +
+          ' will auto-stop when song ends';
+      }, 250);
+    }
+    document.getElementById('btn-rec-mid-webm').addEventListener('click', function() {
+      recordMidiTo('webm');
+    });
+    document.getElementById('btn-rec-mid-wav').addEventListener('click', function() {
+      recordMidiTo('wav');
+    });
+
+    function getActionForKey(key) {
+      var k = key.length === 1 ? key.toLowerCase() : key;
+      for (var action in keybinds) {
+        var bind = keybinds[action];
+        var b = bind.length === 1 ? bind.toLowerCase() : bind;
+        if (b === k) return action;
+      }
+      return null;
+    }
+
+    var pressedPianoKeys = new Set();
+
+    window.addEventListener('keydown', function(e) {
+      if (listeningFor) {
+        e.preventDefault();
+        if (['Control','Shift','Alt','Meta'].indexOf(e.key) >= 0) return;
+        var newKey = e.key;
+        for (var act in keybinds) {
+          if (act !== listeningFor) {
+            var a = keybinds[act].length === 1 ? keybinds[act].toLowerCase() : keybinds[act];
+            var b = newKey.length === 1 ? newKey.toLowerCase() : newKey;
+            if (a === b) keybinds[act] = '';
+          }
+        }
+        keybinds[listeningFor] = newKey;
+        saveBinds(keybinds);
+        updateBindLabels();
+        stopListening();
+        return;
+      }
+
+      if (e.repeat) return;
+      var action = getActionForKey(e.key);
+      if (action === 'hey') {
+        e.preventDefault();
+        startHey();
+        return;
+      }
+      if (action === 'alt') {
+        e.preventDefault();
+        setAltMode(!altMode);
+        return;
+      }
+      if (action && action !== 'alt' && action !== 'hey') {
+        e.preventDefault();
+        if (!holdKeys.has(action)) pressDirection(action);
+        return;
+      }
+
+      // Piano keyboard — hold to sustain, release to stop
+      var mk = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KB_MAP[mk] !== undefined) {
+        if (getActionForKey(e.key)) return;
+        e.preventDefault();
+        var midi = KB_MAP[mk];
+        if (pressedPianoKeys.has(midi)) return;
+        pressedPianoKeys.add(midi);
+        var k = pianoKeyEls[midi];
+        if (k) k.classList.add('active');
+        initAudio().then(function() { startVoiceNote(midi, 0.9); });
+      }
+    });
+
+    window.addEventListener('keyup', function(e) {
+      var action = getActionForKey(e.key);
+      if (action && action !== 'alt' && action !== 'hey') {
+        releaseDirection(action);
+        return;
+      }
+      var mk = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      if (KB_MAP[mk] !== undefined) {
+        var midi = KB_MAP[mk];
+        if (!pressedPianoKeys.has(midi)) return;
+        pressedPianoKeys.delete(midi);
+        var k = pianoKeyEls[midi];
+        if (k) k.classList.remove('active');
+        stopVoiceNote(midi);
+      }
+    });
+
+    // Prevent stuck notes when window loses focus
+    window.addEventListener('blur', function() {
+      pressedPianoKeys.forEach(function(midi) {
+        stopVoiceNote(midi);
+        var k = pianoKeyEls[midi];
+        if (k) k.classList.remove('active');
+      });
+      pressedPianoKeys.clear();
+    });
+
+    ['left','down','up','right'].forEach(function(dir) {
+      var el = keyEls[dir];
+      var down = function(e) { e.preventDefault(); if (!holdKeys.has(dir)) pressDirection(dir); };
+      var up = function() { releaseDirection(dir); };
+      el.addEventListener('mousedown', down);
+      el.addEventListener('mouseup', up);
+      el.addEventListener('mouseleave', up);
+      el.addEventListener('touchstart', down, { passive: false });
+      el.addEventListener('touchend', up);
+      el.addEventListener('touchcancel', up);
+    });
+    keyEls.hey.addEventListener('mousedown', function() { startHey(); });
+    keyEls.hey.addEventListener('touchstart', function(e) { e.preventDefault(); startHey(); });
+    altToggle.addEventListener('click', function() { setAltMode(!altMode); });
+
+    var settingsToggle = document.getElementById('settings-toggle');
+    var keybindPanel = document.getElementById('keybind-panel');
+    settingsToggle.addEventListener('click', function() {
+      keybindPanel.classList.toggle('open');
+      if (!keybindPanel.classList.contains('open')) stopListening();
+    });
+    document.getElementById('close-binds').addEventListener('click', function() {
+      keybindPanel.classList.remove('open');
+      stopListening();
+    });
+    document.getElementById('reset-binds').addEventListener('click', function() {
+      keybinds = Object.assign({}, DEFAULT_BINDS);
+      saveBinds(keybinds);
+      updateBindLabels();
+      stopListening();
+    });
+    function stopListening() {
+      listeningFor = null;
+      Object.keys(bindBtns).forEach(function(k) { bindBtns[k].classList.remove('listening'); });
+      updateBindLabels();
+    }
+    Object.keys(bindBtns).forEach(function(action) {
+      bindBtns[action].addEventListener('click', function() {
+        if (listeningFor === action) { stopListening(); return; }
+        stopListening();
+        listeningFor = action;
+        bindBtns[action].classList.add('listening');
+        bindBtns[action].textContent = 'Press key...';
+      });
+    });
+
+    updateBindLabels();
+    playAnim('idle');
+    document.body.addEventListener('click', function() { initAudio(); }, { once: true });
+  </script>
+</body>
+</html>

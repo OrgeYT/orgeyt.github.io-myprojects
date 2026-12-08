@@ -196,3 +196,8 @@ Added Nexus Viewer
 [Saturday, December 5]
 Added Hill Rush
 Added Black Lights Platformer
+
+[Tuesday, December 8]
+Added Bloxbi
+Added Color mixer
+Added Yo mama (Jk-)

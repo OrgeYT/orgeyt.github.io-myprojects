@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Color Mixer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Color mixer</h1>
+    <p>Pick as many colors as you like, then mix them into one.</p>
+  </header>
+
+  <div class="layout">
+    <section class="panel">
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="pick" aria-selected="true">Pick colors</button>
+        <button class="tab" role="tab" data-tab="image" aria-selected="false">From an image</button>
+      </div>
+
+      <div id="tab-pick" class="tabpane">
+        <label class="picker">
+          <input type="color" id="picker" value="#e63946">
+          <span id="pickerHex">#E63946</span>
+        </label>
+        <button id="addBtn" class="primary">Add color</button>
+      </div>
+
+      <div id="tab-image" class="tabpane" hidden>
+        <label class="file">
+          <input type="file" id="file" accept="image/*">
+          <span>Choose an image</span>
+        </label>
+        <div id="imageArea" hidden>
+          <p class="hint">Click anywhere on the image to add that color.</p>
+          <div class="imgwrap" id="imgwrap"><canvas id="canvas"></canvas></div>
+          <div class="row-between">
+            <h2>Main colors in this image</h2>
+            <button id="addAll" class="ghost">Add all</button>
+          </div>
+          <div id="palette" class="palette"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="row-between">
+        <h2>Colors to mix <span id="count">(0)</span></h2>
+        <button id="clear" class="ghost">Clear all</button>
+      </div>
+      <div id="tray" class="tray"><p class="empty">No colors yet. Add at least two.</p></div>
+      <button id="mixBtn" class="primary wide" disabled>Mix colors</button>
+
+      <div id="result" class="result" hidden>
+        <div id="swatch" class="swatch"></div>
+        <dl>
+          <div><dt>Hex</dt><dd><code id="outHex"></code><button class="ghost copy" data-src="outHex">Copy</button></dd></div>
+          <div><dt>RGB</dt><dd><code id="outRgb"></code><button class="ghost copy" data-src="outRgb">Copy</button></dd></div>
+        </dl>
+        <button id="addResult" class="ghost">Use this as a new color</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

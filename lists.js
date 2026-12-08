@@ -1519,6 +1519,20 @@ const projects = [
         tags: ["Games"],
         archive: false
     },
+    {
+        name: "Bloxbi",
+        path: "bloxbi/index.html",
+        description: "A midi player and piano :3 (Character is not mine)",
+        tags: ["Games", "Music"],
+        archive: false
+    },
+    {
+        name: "Color Mixer",
+        path: "color-mixer/index.html",
+        description: "Just mix colors together :D",
+        tags: ["Tools"],
+        archive: false
+    }
 ];
 
 
