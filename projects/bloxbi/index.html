@@ -639,6 +639,9 @@
           <button class="midi-btn preset-song" id="btn-mary">Mary Had a Little Lamb</button>
         </div>
         <div class="midi-controls" style="margin-top:8px;">
+          <button class="midi-btn" id="btn-nohold" title="Sound only: play each note once instead of looping/holding it">No Hold: OFF</button>
+        </div>
+        <div class="midi-controls" style="margin-top:8px;">
           <button class="midi-btn" id="btn-record-webm">● Record WebM</button>
           <button class="midi-btn" id="btn-record-wav">● Record WAV</button>
           <button class="midi-btn stop" id="btn-stop-record" style="display:none;">Stop Recording</button>
@@ -892,6 +895,11 @@
     let loadedMidi = null; // { tracks: [{name, notes:[{t, midi, dur, vel}]}], ticksPerBeat, tempo }
     let mutedTracks = new Set();
 
+    // No-Hold mode: sound only. Notes play the sample once instead of looping a sustain.
+    // Visuals (animations, key highlights, piano keys) still hold for the full note.
+    let noHold = false;
+    const freeSources = new Set(); // one-shot sources that keep sounding after their note is "released"
+
     // ── MULTI-BLOXBI (one per playing MIDI track) ───────────
     const multiGridEl = document.getElementById('multi-grid');
     const stageEl = document.querySelector('.stage');
@@ -1080,7 +1088,7 @@
       if (!audioCtx || !voiceBuffer) return;
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      if (activeNotes.has(midi)) stopVoiceNote(midi, true);
+      if (activeNotes.has(midi)) stopVoiceNote(midi, !noHold);
 
       const clamped = Math.max(24, Math.min(108, midi));
       const semitones = clamped - BASE_MIDI;
@@ -1089,9 +1097,15 @@
 
       const src = audioCtx.createBufferSource();
       src.buffer = voiceBuffer;
-      src.loop = true;
-      src.loopStart = SUSTAIN_LOOP_START;
-      src.loopEnd = SUSTAIN_LOOP_END;
+      if (noHold) {
+        src.loop = false; // plays through once, no sustain loop
+        freeSources.add(src);
+        src.onended = function() { freeSources.delete(src); };
+      } else {
+        src.loop = true;
+        src.loopStart = SUSTAIN_LOOP_START;
+        src.loopEnd = SUSTAIN_LOOP_END;
+      }
       src.playbackRate.value = rate;
 
       const gain = audioCtx.createGain();
@@ -1109,7 +1123,8 @@
         clamped: clamped,
         dir: dir,
         velocity: velocity,
-        rate: rate
+        rate: rate,
+        oneShot: noHold
       });
       pressDirection(dir, true);
       updateMidiNoteHeld();
@@ -1121,7 +1136,10 @@
       activeNotes.delete(midi);
       const now = audioCtx.currentTime;
       const fade = immediate ? 0.025 : 0.09;
+      // No-Hold: a normal release only ends the visuals; the sample keeps playing out
+      const leaveAudio = note.oneShot && !immediate;
       try {
+        if (leaveAudio) throw 0;
         note.gain.gain.cancelScheduledValues(now);
         note.gain.gain.setValueAtTime(Math.max(0.001, note.gain.gain.value), now);
         note.gain.gain.linearRampToValueAtTime(0.001, now + fade);
@@ -1148,7 +1166,7 @@
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       // For very short notes, use non-looping one-shot to avoid loop artifacts
-      if (duration < 0.35) {
+      if (duration < 0.35 && !noHold) {
         if (activeNotes.has(midi)) stopVoiceNote(midi, true);
         const clamped = Math.max(24, Math.min(108, midi));
         const src = audioCtx.createBufferSource();
@@ -1199,6 +1217,8 @@
       const mids = Array.from(activeNotes.keys());
       mids.forEach(function(m) { stopVoiceNote(m, true); });
       activeNotes.clear();
+      freeSources.forEach(function(src) { try { src.stop(); } catch (_) {} });
+      freeSources.clear();
       demoTimeouts.forEach(clearTimeout);
       demoTimeouts = [];
       midiFileTimeouts.forEach(clearTimeout);
@@ -1695,6 +1715,12 @@
         [64,1],[62,1],[60,1],[62,1],[64,1],[64,1],[64,1],[64,1],
         [62,1],[62,1],[64,1],[62,1],[60,3]
       ], 120);
+    });
+
+    document.getElementById('btn-nohold').addEventListener('click', function() {
+      noHold = !noHold;
+      this.textContent = 'No Hold: ' + (noHold ? 'ON' : 'OFF');
+      this.classList.toggle('playing', noHold);
     });
 
     document.getElementById('btn-stop').addEventListener('click', stopAllAudio);
