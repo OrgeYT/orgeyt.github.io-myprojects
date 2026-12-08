@@ -1532,6 +1532,13 @@ const projects = [
         description: "Just mix colors together :D",
         tags: ["Tools"],
         archive: false
+    },
+    {
+        name: "Afterhours",
+        path: "https://afterhours--orgeyt.on.websim.com/",
+        description: "Talk to Roleplaying AIs, some what like Character.ai or smt",
+        tags: ["Simulation", "Tools", "Games"],
+        archive: false
     }
 ];
 
