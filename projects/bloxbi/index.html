@@ -885,6 +885,8 @@
     let audioCtx = null;
     let voiceBuffer = null;
     let masterGain = null;
+    let outBus = null;   // limiter after masterGain
+    let outGain = null;  // final output node: speakers + recording taps
     let mediaDest = null; // for recording
     // midi -> { src, gain, clamped, dir, stopTimer }
     let activeNotes = new Map();
@@ -1049,11 +1051,23 @@
     async function initAudio() {
       if (audioCtx) return;
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Notes -> masterGain (headroom) -> limiter -> speakers + recorder taps.
+      // Without this, many overlapping notes (MIDI files) clip into distortion.
       masterGain = audioCtx.createGain();
-      masterGain.gain.value = 1;
-      masterGain.connect(audioCtx.destination);
+      masterGain.gain.value = 0.45;
+      outBus = audioCtx.createDynamicsCompressor();
+      outBus.threshold.value = -14;
+      outBus.knee.value = 8;
+      outBus.ratio.value = 20;
+      outBus.attack.value = 0.003;
+      outBus.release.value = 0.15;
+      outGain = audioCtx.createGain();
+      outGain.gain.value = 0.9;
+      masterGain.connect(outBus);
+      outBus.connect(outGain);
+      outGain.connect(audioCtx.destination);
       mediaDest = audioCtx.createMediaStreamDestination();
-      masterGain.connect(mediaDest);
+      outGain.connect(mediaDest);
       // Keep audio track alive for MediaRecorder even when no notes play
       try {
         var keepAlive = audioCtx.createOscillator();
@@ -2040,7 +2054,7 @@
         };
         var silent = audioCtx.createGain();
         silent.gain.value = 0;
-        masterGain.connect(proc);
+        outGain.connect(proc);
         proc.connect(silent);
         silent.connect(audioCtx.destination);
         wavRecorder = { processor: proc, silent: silent, buffers: buffers, sampleRate: sr };
@@ -2067,7 +2081,7 @@
       } else if (recordMode === 'wav' && wavRecorder) {
         isRecording = false;
         try {
-          masterGain.disconnect(wavRecorder.processor);
+          outGain.disconnect(wavRecorder.processor);
           wavRecorder.processor.disconnect();
           wavRecorder.silent.disconnect();
         } catch (_) {}
