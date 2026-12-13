@@ -1539,6 +1539,13 @@ const projects = [
         description: "Talk to Roleplaying AIs, some what like Character.ai or smt",
         tags: ["Simulation", "Tools", "Games"],
         archive: false
+    },
+    {
+        name: "Stickers for Discord",
+        path: "https://orgeyt.github.io/stickers/",
+        description: "A extension that adds extra simple stickers to Discord!",
+        tags: ["Tools"],
+        archive: false
     }
 ];
 
