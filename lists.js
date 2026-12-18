@@ -1551,7 +1551,7 @@ const projects = [
         name: "UltraBeep",
         path: "https://orgeyt.github.io/ultrabeep/",
         description: "An Ultrabox mod that adds chromatics, and more!",
-        tags: ["Tools" "Music"],
+        tags: ["Tools", "Music"], // I KEEP FORGETTING A FUCKING COMMA WAHHH-
         archive: false
     }
 ];
