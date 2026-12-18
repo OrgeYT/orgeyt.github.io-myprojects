@@ -1546,6 +1546,13 @@ const projects = [
         description: "A extension that adds extra simple stickers to Discord!",
         tags: ["Tools"],
         archive: false
+    },
+    {
+        name: "UltraBeep",
+        path: "https://orgeyt.github.io/ultrabeep/",
+        description: "An Ultrabox mod that adds chromatics, and more!",
+        tags: ["Tools" "Music"],
+        archive: false
     }
 ];
 
