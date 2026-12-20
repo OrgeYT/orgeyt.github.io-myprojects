@@ -209,3 +209,6 @@ Added Stickers for Discord
 
 [Friday, December 18]
 Added UltraBeep
+
+[Sunday, December 20]
+Added HTML-Slice OrgeYT Mod
