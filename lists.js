@@ -1553,6 +1553,13 @@ const projects = [
         description: "An Ultrabox mod that adds chromatics, and more!",
         tags: ["Tools", "Music"], // I KEEP FORGETTING A FUCKING COMMA WAHHH-
         archive: false
+    },
+    {
+        name: "HTML-Slice OrgeYT Mod",
+        path: "https://fnf-web--orgeyt.on.websim.com/",
+        description: "A really cool fnf engine, that is all on the web!",
+        tags: ["Music", "Games"],
+        archive: false
     }
 ];
 
