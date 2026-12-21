@@ -1555,7 +1555,7 @@ const projects = [
         archive: false
     },
     {
-        name: "HTML-Slice OrgeYT Mod",
+        name: "Orge-Lite Engine", // the game got renamed
         path: "https://fnf-web--orgeyt.on.websim.com/",
         description: "A really cool fnf engine, that is all on the web!",
         tags: ["Music", "Games"],
