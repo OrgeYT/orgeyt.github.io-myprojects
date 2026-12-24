@@ -7,6 +7,7 @@ and the number next to them shows what percent they appear in my videos (some ca
 Original Universe (OrgeYT world):
 
 OrgeYT 100
+CatYT 100
 Orge 78
 Noob 76
 Boon 75
@@ -47,6 +48,8 @@ Rodamrix red (alt) 4
 Rodamrix blue (alt) 2
 Impostor 2
 Owner 15 (likes to be hidden)
+Stratos-1 (unknown number fn)
+Homotopy (unknown number fn)
 
 Extras (From "Vs OrgeYT" universe (no populality percent) (but the 0 means they never rapped before)):
 Longname
